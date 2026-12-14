@@ -1,0 +1,76 @@
+/* container-type lets the petals measure the layer itself:
+   110cqh means "110% of this layer's height". */
+.layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  container-type: size;
+}
+
+/* The outer span falls (and drifts with the wind)... */
+.petal {
+  position: absolute;
+  top: 0;
+  width: var(--size);
+  opacity: 0;
+  animation: fall var(--fall) linear var(--delay) infinite;
+}
+
+/* ...while the petal inside sways side to side and turns over. */
+.petal svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  animation: sway var(--spin) ease-in-out var(--delay) infinite;
+}
+
+.petal path {
+  fill: var(--color-highlight);
+  stroke: var(--color-decor);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+@keyframes fall {
+  0% {
+    transform: translate(0, -10cqh);
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--opacity);
+  }
+  85% {
+    opacity: var(--opacity);
+  }
+  100% {
+    transform: translate(var(--drift), 105cqh);
+    opacity: 0;
+  }
+}
+
+@keyframes sway {
+  0% {
+    transform: translateX(0) rotate(0deg);
+  }
+  50% {
+    transform: translateX(var(--sway)) rotate(180deg);
+  }
+  100% {
+    transform: translateX(0) rotate(360deg);
+  }
+}
+
+/* Fewer petals on small screens */
+@media (max-width: 800px) {
+  .petal:nth-child(n + 8) {
+    display: none;
+  }
+}
+
+/* No falling petals at all for people who turned on "reduce motion" */
+@media (prefers-reduced-motion: reduce) {
+  .layer {
+    display: none;
+  }
+}

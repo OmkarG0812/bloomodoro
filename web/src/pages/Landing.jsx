@@ -1,5 +1,6 @@
 import BloomingDemo from '../components/BloomingDemo.jsx'
 import Button from '../components/Button.jsx'
+import FallingPetals from '../components/FallingPetals.jsx'
 import Logo from '../components/Logo.jsx'
 import heroImage from '../assets/hero.webp'
 import forestImage from '../assets/forest.webp'
@@ -42,6 +43,7 @@ function Landing() {
             height="900"
             alt="A student with headphones writing in a notebook at a wooden desk under a cherry tree, with Sakuroo asleep beside him."
           />
+          <FallingPetals count={14} />
         </section>
 
         <section className={styles.feature}>

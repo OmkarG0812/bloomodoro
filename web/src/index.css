@@ -23,6 +23,7 @@
   --color-action-hover: var(--plum-dark);
   --color-on-action: var(--cream);
   --color-line: var(--plum);
+  --color-decor: var(--rose); /* decoration only, never text */
 
   /* Fonts */
   --font-heading: 'Kaisei Decol', Georgia, serif;

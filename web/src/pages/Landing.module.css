@@ -40,6 +40,7 @@
 /* The text and the image sit in the same grid cell, so the text
    can overlap the image's soft left edge like in the mockup. */
 .hero {
+  position: relative; /* the falling petals fill this box */
   display: grid;
   align-items: center;
   padding-block: var(--space-4) var(--space-16);
