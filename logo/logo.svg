@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="400" height="400">
+  <!-- The petal is defined once and reused, so a shape change happens in one place -->
+  <defs>
+    <path id="petal"
+          d="M100 96 C68 80, 66 30, 86 20 L100 32 L114 20 C134 30, 132 80, 100 96 Z"
+          stroke="#7A2E59" stroke-width="5" stroke-linejoin="round"/>
+  </defs>
+
+  <!-- 360 / 5 petals = 72 degrees apart. Each petal is 5 minutes of a 25-minute session. -->
+  <!-- Pink = time done, cream = time left. This shows 10 of 25 minutes. -->
+  <use href="#petal" fill="#EFB9C8"/>
+  <use href="#petal" fill="#EFB9C8" transform="rotate(72 100 100)"/>
+  <use href="#petal" fill="#FDF7EF" transform="rotate(144 100 100)"/>
+  <use href="#petal" fill="#FDF7EF" transform="rotate(216 100 100)"/>
+  <use href="#petal" fill="#FDF7EF" transform="rotate(288 100 100)"/>
+
+  <!-- Drawn last so it sits on top of where the petals meet -->
+  <circle cx="100" cy="100" r="16" fill="#FDF7EF" stroke="#7A2E59" stroke-width="5"/>
+</svg>

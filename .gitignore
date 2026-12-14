@@ -1,0 +1,13 @@
+# Added later by React - huge, and rebuilt automatically
+node_modules/
+dist/
+
+# Secret keys (like the chatbot API key) - never commit these
+.env
+.env.*
+!.env.example
+
+# Windows / editor clutter
+Thumbs.db
+desktop.ini
+.vscode/

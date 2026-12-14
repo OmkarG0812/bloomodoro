@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="400" height="400">
+  <!-- Part 1: a single sakura petal pointing up, plus the flower's centre -->
+  <path d="M100 96 C68 80, 66 30, 86 20 L100 32 L114 20 C134 30, 132 80, 100 96 Z"
+        fill="#EFB9C8" stroke="#7A2E59" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="100" cy="100" r="16" fill="#FDF7EF" stroke="#7A2E59" stroke-width="5"/>
+</svg>
