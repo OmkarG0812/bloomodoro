@@ -1,0 +1,35 @@
+.button {
+  padding: var(--space-3) var(--space-6);
+  border: 2px solid var(--color-action);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    transform 150ms ease;
+}
+
+.button:active {
+  transform: translateY(1px);
+}
+
+.primary {
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+
+.primary:hover {
+  background: var(--color-action-hover);
+  border-color: var(--color-action-hover);
+}
+
+.quiet {
+  background: transparent;
+  color: var(--color-action);
+}
+
+.quiet:hover {
+  background: var(--color-surface);
+}
