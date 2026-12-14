@@ -1,0 +1,198 @@
+/* Shared page width, so the header and sections line up */
+.header,
+.hero,
+.feature,
+.cta,
+.footer {
+  max-width: 76rem;
+  margin: 0 auto;
+  padding-inline: var(--space-6);
+}
+
+/* ---------- Header ---------- */
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: var(--space-4);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.navLink {
+  color: var(--color-text);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.navLink:hover {
+  color: var(--color-action);
+}
+
+/* ---------- Hero ---------- */
+
+/* The text and the image sit in the same grid cell, so the text
+   can overlap the image's soft left edge like in the mockup. */
+.hero {
+  display: grid;
+  align-items: center;
+  padding-block: var(--space-4) var(--space-16);
+}
+
+.hero > * {
+  grid-area: 1 / 1;
+}
+
+.heroText {
+  position: relative;
+  z-index: 1;
+  max-width: 30rem;
+}
+
+.lead {
+  max-width: 26rem;
+  margin-bottom: var(--space-8);
+  font-size: 1.2rem;
+}
+
+/* A soft pink highlighter stroke behind "Bloom." */
+.highlight {
+  background: linear-gradient(var(--color-highlight), var(--color-highlight))
+    no-repeat 0 88% / 100% 0.2em;
+}
+
+/* The illustration's edges are a slightly different cream from the page,
+   so the left and bottom edges fade out instead of ending in a hard line. */
+.heroImage {
+  justify-self: end;
+  width: min(70%, 60rem);
+  height: auto;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 25%, #000 94%, transparent),
+    linear-gradient(to bottom, transparent, #000 8%, #000 85%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent, #000 25%, #000 94%, transparent),
+    linear-gradient(to bottom, transparent, #000 8%, #000 85%, transparent);
+  mask-composite: intersect;
+}
+
+/* ---------- Feature sections ---------- */
+
+.feature {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: var(--space-12);
+  padding-block: var(--space-12);
+}
+
+.featureText {
+  max-width: 28rem;
+}
+
+.demo {
+  justify-self: center;
+}
+
+.forestImage {
+  width: 100%;
+  height: auto;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 12%, #000 88%, transparent),
+    linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent, #000 12%, #000 88%, transparent),
+    linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+  mask-composite: intersect;
+}
+
+/* ---------- Final call to action ---------- */
+
+.cta {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-8);
+  padding-block: var(--space-12) var(--space-16);
+}
+
+.cta h2 {
+  margin-bottom: var(--space-2);
+}
+
+.cta p {
+  margin: 0;
+}
+
+.sakuroo {
+  width: 9rem;
+  height: auto;
+}
+
+/* ---------- Footer ---------- */
+
+.footer {
+  padding-block: var(--space-8);
+  border-top: 1px solid rgb(91 70 56 / 0.12);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.footer p {
+  margin: 0;
+}
+
+/* ---------- Phones and small tablets ---------- */
+
+@media (max-width: 800px) {
+  .nav {
+    gap: var(--space-4);
+  }
+
+  .hero > * {
+    grid-area: auto;
+  }
+
+  .heroImage {
+    order: -1;
+    width: 100%;
+    margin-bottom: var(--space-6);
+    -webkit-mask-image:
+      linear-gradient(to right, transparent, #000 8%, #000 92%, transparent),
+      linear-gradient(to bottom, transparent, #000 8%, #000 80%, transparent);
+    mask-image:
+      linear-gradient(to right, transparent, #000 8%, #000 92%, transparent),
+      linear-gradient(to bottom, transparent, #000 8%, #000 80%, transparent);
+  }
+
+  .feature,
+  .cta {
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+    text-align: center;
+  }
+
+  .featureText {
+    max-width: none;
+  }
+
+  .cta {
+    justify-items: center;
+  }
+}
+
+/* On narrow phones the hero already has a "Start studying" button,
+   so the header keeps only "Log in" and the logo. */
+@media (max-width: 480px) {
+  .headerCta {
+    display: none;
+  }
+}

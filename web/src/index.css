@@ -22,6 +22,7 @@
   --color-action: var(--plum);
   --color-action-hover: var(--plum-dark);
   --color-on-action: var(--cream);
+  --color-line: var(--plum);
 
   /* Fonts */
   --font-heading: 'Kaisei Decol', Georgia, serif;
@@ -35,6 +36,7 @@
   --space-6: 1.5rem; /* 24px */
   --space-8: 2rem; /* 32px */
   --space-12: 3rem; /* 48px */
+  --space-16: 4rem; /* 64px */
 
   /* Shape */
   --radius-md: 1rem;

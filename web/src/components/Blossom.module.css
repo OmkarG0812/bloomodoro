@@ -1,0 +1,20 @@
+.empty {
+  fill: var(--color-bg);
+}
+
+.filled {
+  fill: var(--color-highlight);
+}
+
+.outline {
+  fill: none;
+  stroke: var(--color-line);
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+
+.centre {
+  fill: var(--color-bg);
+  stroke: var(--color-line);
+  stroke-width: 5;
+}
