@@ -1,0 +1,146 @@
+.shell {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* ---------- Sidebar ---------- */
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  height: 100vh;
+  height: 100dvh;
+  padding: var(--space-6) var(--space-4);
+  border-right: 1px solid rgb(91 70 56 / 0.1);
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  color: var(--color-text);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.link:hover {
+  background: var(--color-surface);
+}
+
+.active,
+.active:hover {
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+
+.soon {
+  margin-left: auto;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.account {
+  margin-top: auto;
+}
+
+.name {
+  margin: 0 0 var(--space-2);
+  padding-inline: var(--space-4);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.logout {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.logout:hover {
+  background: var(--color-surface);
+}
+
+/* ---------- Page area ---------- */
+
+.main {
+  min-width: 0;
+  padding: var(--space-8) var(--space-8) var(--space-16);
+}
+
+/* ---------- Tablets and phones: the sidebar becomes a top bar ---------- */
+
+@media (max-width: 900px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebar {
+    position: static;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: var(--space-3);
+    height: auto;
+    padding: var(--space-4);
+    border-right: 0;
+    border-bottom: 1px solid rgb(91 70 56 / 0.1);
+  }
+
+  /* The nav scrolls sideways under the logo */
+  .sidebar nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    overflow-x: auto;
+  }
+
+  .nav {
+    flex-direction: row;
+  }
+
+  .soon {
+    display: none;
+  }
+
+  .account {
+    grid-column: 2;
+    grid-row: 1;
+    margin-top: 0;
+  }
+
+  .name {
+    display: none;
+  }
+
+  .main {
+    padding: var(--space-6) var(--space-4) var(--space-16);
+  }
+}

@@ -1,10 +1,35 @@
 import { Route, Routes } from 'react-router'
 import { GuestOnly, RequireAuth } from './auth/RouteGuards.jsx'
+import AppLayout from './layouts/AppLayout.jsx'
+import ComingSoon from './pages/ComingSoon.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import Landing from './pages/Landing.jsx'
 import Login from './pages/Login.jsx'
 import NotFound from './pages/NotFound.jsx'
 import SignUp from './pages/SignUp.jsx'
+
+// Sections in the sidebar that aren't built yet
+const SOON = [
+  { path: '/focus', title: 'Focus', description: 'The focus timer, drawn as a blossom.' },
+  {
+    path: '/forest',
+    title: 'Your forest',
+    description: 'Every tree you plant after a focus session, month by month.',
+  },
+  { path: '/tasks', title: 'Tasks', description: 'A full page for planning tasks and goals.' },
+  {
+    path: '/recall',
+    title: 'Active recall',
+    description: 'Flashcards and “blurt” sessions that help you remember what you study.',
+  },
+  { path: '/games', title: 'Mini games', description: 'Short memory games for your breaks.' },
+  {
+    path: '/reports',
+    title: 'Reports',
+    description: 'Your study hours, week by week and month by month.',
+  },
+  { path: '/settings', title: 'Settings', description: 'Timer lengths, sounds and your profile.' },
+]
 
 // Which page shows for which address.
 // "*" catches any address that doesn't match the others.
@@ -28,14 +53,25 @@ function App() {
           </GuestOnly>
         }
       />
+
+      {/* Every page in here gets the sidebar, and only logged-in students can see them */}
       <Route
-        path="/dashboard"
         element={
           <RequireAuth>
-            <Dashboard />
+            <AppLayout />
           </RequireAuth>
         }
-      />
+      >
+        <Route path="/dashboard" element={<Dashboard />} />
+        {SOON.map((section) => (
+          <Route
+            key={section.path}
+            path={section.path}
+            element={<ComingSoon title={section.title} description={section.description} />}
+          />
+        ))}
+      </Route>
+
       <Route path="*" element={<NotFound />} />
     </Routes>
   )
