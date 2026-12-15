@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import useAuth from '../auth/useAuth.js'
 import BloomingDemo from '../components/BloomingDemo.jsx'
 import Button from '../components/Button.jsx'
 import FallingPetals from '../components/FallingPetals.jsx'
@@ -9,17 +10,25 @@ import sakurooImage from '../assets/sakuroo-celebrating.webp'
 import styles from './Landing.module.css'
 
 function Landing() {
+  const { user } = useAuth()
+
   return (
     <>
       <header className={styles.header}>
         <Logo />
         <nav className={styles.nav}>
-          <Link to="/login" className={styles.navLink}>
-            Log in
-          </Link>
-          <span className={styles.headerCta}>
-            <Button to="/signup">Start studying</Button>
-          </span>
+          {user ? (
+            <Button to="/dashboard">Open my garden</Button>
+          ) : (
+            <>
+              <Link to="/login" className={styles.navLink}>
+                Log in
+              </Link>
+              <span className={styles.headerCta}>
+                <Button to="/signup">Start studying</Button>
+              </span>
+            </>
+          )}
         </nav>
       </header>
 

@@ -1,14 +1,18 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
+import AuthProvider from './auth/AuthProvider.jsx'
 import './index.css'
 import App from './App.jsx'
 
-// BrowserRouter watches the address bar, so the app knows which page to show
+// BrowserRouter watches the address bar, so the app knows which page to show.
+// AuthProvider keeps track of who is logged in, for every page.
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
-      <App />
+      <AuthProvider>
+        <App />
+      </AuthProvider>
     </BrowserRouter>
   </StrictMode>,
 )

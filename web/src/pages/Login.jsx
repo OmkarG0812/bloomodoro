@@ -1,21 +1,37 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
+import { friendlyAuthError } from '../auth/authErrors.js'
 import Button from '../components/Button.jsx'
 import TextField from '../components/TextField.jsx'
 import AuthLayout from '../layouts/AuthLayout.jsx'
+import { supabase } from '../lib/supabase.js'
 import styles from './AuthForm.module.css'
 
-// Real accounts arrive in the next step (Supabase).
-// Until then, every action just shows a short note instead.
-const NOT_YET = "Accounts aren't connected yet. That's the next step!"
-
 function Login() {
+  const navigate = useNavigate()
+  const location = useLocation()
   const [notice, setNotice] = useState('')
+  const [busy, setBusy] = useState(false)
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     // A form reloads the whole page by default; this stops that
     event.preventDefault()
-    setNotice(NOT_YET)
+    const form = new FormData(event.currentTarget)
+
+    setBusy(true)
+    setNotice('')
+    const { error } = await supabase.auth.signInWithPassword({
+      email: form.get('email'),
+      password: form.get('password'),
+    })
+    setBusy(false)
+
+    if (error) {
+      setNotice(friendlyAuthError(error))
+      return
+    }
+    // Back to the page they wanted, or the dashboard
+    navigate(location.state?.from ?? '/dashboard', { replace: true })
   }
 
   return (
@@ -40,16 +56,20 @@ function Login() {
         <button
           type="button"
           className={styles.textButton}
-          onClick={() => setNotice(NOT_YET)}
+          onClick={() => setNotice('Password reset is coming soon.')}
         >
           Forgot password?
         </button>
 
-        <Button type="submit" wide>
-          Log in
+        <Button type="submit" wide disabled={busy}>
+          {busy ? 'Logging in…' : 'Log in'}
         </Button>
         <p className={styles.divider}>or</p>
-        <Button variant="quiet" wide onClick={() => setNotice(NOT_YET)}>
+        <Button
+          variant="quiet"
+          wide
+          onClick={() => setNotice('Google sign-in is coming soon.')}
+        >
           Continue with Google
         </Button>
 
