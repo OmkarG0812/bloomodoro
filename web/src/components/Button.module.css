@@ -38,3 +38,8 @@
 .quiet:hover {
   background: var(--color-surface);
 }
+
+.wide {
+  width: 100%;
+  justify-content: center;
+}

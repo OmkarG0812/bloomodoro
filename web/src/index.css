@@ -11,12 +11,14 @@
   --plum-dark: #63244a;
   --ink: #5b4638;
   --sage: #a8b39a;
+  --paper: #fffaf5;
 
   /* Roles: where each colour is used. Components use these names,
      never the palette directly, so a future dark mode only has to
      change this block. */
   --color-bg: var(--cream);
   --color-surface: var(--sakura);
+  --color-card: var(--paper);
   --color-highlight: var(--blossom);
   --color-text: var(--ink);
   --color-action: var(--plum);

@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import BloomingDemo from '../components/BloomingDemo.jsx'
 import Button from '../components/Button.jsx'
 import FallingPetals from '../components/FallingPetals.jsx'
@@ -13,11 +14,11 @@ function Landing() {
       <header className={styles.header}>
         <Logo />
         <nav className={styles.nav}>
-          <a href="/login" className={styles.navLink}>
+          <Link to="/login" className={styles.navLink}>
             Log in
-          </a>
+          </Link>
           <span className={styles.headerCta}>
-            <Button href="/signup">Start studying</Button>
+            <Button to="/signup">Start studying</Button>
           </span>
         </nav>
       </header>
@@ -32,7 +33,7 @@ function Landing() {
               A calm study space where every focus session grows your own cherry
               blossom forest.
             </p>
-            <Button href="/signup">
+            <Button to="/signup">
               Start studying <span aria-hidden="true">→</span>
             </Button>
           </div>
@@ -91,7 +92,7 @@ function Landing() {
             <h2>Start your study garden today.</h2>
             <p>Your first tree is 25 minutes away.</p>
           </div>
-          <Button href="/signup">
+          <Button to="/signup">
             Start studying <span aria-hidden="true">→</span>
           </Button>
         </section>

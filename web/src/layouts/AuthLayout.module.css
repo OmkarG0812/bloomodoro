@@ -1,0 +1,76 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* Keep the right edge visible: that's where the brushed fade into cream is */
+.illustration {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+  /* The painting's cream is a shade off the page's, so its right edge fades out */
+  -webkit-mask-image: linear-gradient(to right, #000 88%, transparent);
+  mask-image: linear-gradient(to right, #000 88%, transparent);
+}
+
+.side {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-12) var(--space-6);
+}
+
+/* Sakuroo sits behind the card, so only his top half peeks out */
+.cardWrap {
+  position: relative;
+  width: min(100%, 28rem);
+  padding-top: 5rem;
+}
+
+.sakuroo {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 9rem;
+  height: auto;
+  transform: translateX(-50%);
+}
+
+.card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-8);
+  border: 1.5px solid rgb(217 139 171 / 0.45);
+  border-radius: 2rem;
+  background: var(--color-card);
+  box-shadow: var(--shadow-soft);
+}
+
+.title {
+  margin: var(--space-4) 0 var(--space-6);
+  font-size: 2.25rem;
+  text-align: center;
+}
+
+/* On tablets and phones the form gets the whole screen */
+@media (max-width: 900px) {
+  .page {
+    grid-template-columns: 1fr;
+  }
+
+  .illustration {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .card {
+    padding: var(--space-6) var(--space-4);
+  }
+}
