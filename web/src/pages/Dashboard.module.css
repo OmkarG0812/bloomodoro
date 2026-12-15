@@ -1,0 +1,174 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-width: 68rem;
+}
+
+.greeting {
+  margin: 0;
+}
+
+.error {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+/* ---------- Start focus card ---------- */
+
+.focusCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-8) var(--space-6);
+  border-radius: 1.5rem;
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.focusCard h2 {
+  margin: 0;
+  font-size: 1.75rem;
+}
+
+.focusCard p {
+  max-width: 22rem;
+  margin: 0;
+}
+
+/* ---------- Stats ---------- */
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border-radius: 1.25rem;
+  background: var(--color-surface);
+}
+
+.statValue {
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.statUnit {
+  font-family: var(--font-body);
+  font-size: 1rem;
+}
+
+.statLabel {
+  font-size: 0.9rem;
+}
+
+/* ---------- Forest strip ---------- */
+
+.forest {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) minmax(0, 2fr) auto;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-6);
+  border-radius: 1.5rem;
+  background: var(--color-surface);
+}
+
+.forestText h2 {
+  margin: 0 0 var(--space-1);
+  font-size: 1.5rem;
+}
+
+.forestText p {
+  margin: 0 0 var(--space-2);
+}
+
+.forestText a {
+  font-weight: 700;
+}
+
+.trees {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-1);
+  min-height: 72px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+}
+
+.treeCount {
+  margin: 0;
+  text-align: center;
+}
+
+.nextReward {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid rgb(122 46 89 / 0.15);
+}
+
+.nextReward img {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+
+.treeCount strong {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 2rem;
+}
+
+/* ---------- Narrower screens ---------- */
+
+@media (max-width: 1100px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .forest {
+    grid-template-columns: minmax(0, 1fr);
+    text-align: center;
+  }
+
+  .trees {
+    justify-content: center;
+  }
+}
