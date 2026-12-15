@@ -3,6 +3,8 @@ import { GuestOnly, RequireAuth } from './auth/RouteGuards.jsx'
 import AppLayout from './layouts/AppLayout.jsx'
 import ComingSoon from './pages/ComingSoon.jsx'
 import Dashboard from './pages/Dashboard.jsx'
+import Focus from './pages/Focus.jsx'
+import Forest from './pages/Forest.jsx'
 import Landing from './pages/Landing.jsx'
 import Login from './pages/Login.jsx'
 import NotFound from './pages/NotFound.jsx'
@@ -10,13 +12,12 @@ import SignUp from './pages/SignUp.jsx'
 
 // Sections in the sidebar that aren't built yet
 const SOON = [
-  { path: '/focus', title: 'Focus', description: 'The focus timer, drawn as a blossom.' },
   {
-    path: '/forest',
-    title: 'Your forest',
-    description: 'Every tree you plant after a focus session, month by month.',
+    path: '/tasks',
+    title: 'Tasks',
+    description:
+      'A full page for planning tasks and goals. For now, add today’s tasks on your Home page.',
   },
-  { path: '/tasks', title: 'Tasks', description: 'A full page for planning tasks and goals.' },
   {
     path: '/recall',
     title: 'Active recall',
@@ -54,6 +55,16 @@ function App() {
         }
       />
 
+      {/* The focus timer is full screen, so it sits outside the sidebar layout */}
+      <Route
+        path="/focus"
+        element={
+          <RequireAuth>
+            <Focus />
+          </RequireAuth>
+        }
+      />
+
       {/* Every page in here gets the sidebar, and only logged-in students can see them */}
       <Route
         element={
@@ -63,6 +74,7 @@ function App() {
         }
       >
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/forest" element={<Forest />} />
         {SOON.map((section) => (
           <Route
             key={section.path}

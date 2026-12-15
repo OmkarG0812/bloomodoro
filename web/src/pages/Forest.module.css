@@ -1,0 +1,118 @@
+.page {
+  max-width: 60rem;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.header h1 {
+  margin: 0;
+}
+
+.months {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.month {
+  min-width: 10rem;
+  margin: 0;
+  font-weight: 700;
+  text-align: center;
+}
+
+.arrow {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 2px solid var(--color-action);
+  border-radius: 50%;
+  background: none;
+  color: var(--color-action);
+  cursor: pointer;
+}
+
+.arrow:hover:not(:disabled) {
+  background: var(--color-surface);
+}
+
+.arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* Same arrow icon, turned around */
+.next svg {
+  transform: scaleX(-1);
+}
+
+.summary {
+  margin-bottom: var(--space-6);
+}
+
+/* A soft green meadow with trees (and garden rewards) in rows */
+.meadow {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 34vw), 1fr));
+  align-items: end;
+  gap: var(--space-6) var(--space-4);
+  margin: 0;
+  padding: var(--space-8) var(--space-6);
+  border-radius: 2rem;
+  background: linear-gradient(to bottom, var(--color-card), rgb(138 166 111 / 0.18));
+  list-style: none;
+}
+
+.plot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.plot img {
+  max-width: 100%;
+  height: auto;
+}
+
+.caption {
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+/* Garden rewards get their name in plum, so they stand apart from the dates */
+.structure .caption {
+  color: var(--color-action);
+  font-weight: 700;
+}
+
+.empty {
+  display: flex;
+  margin-bottom: var(--space-6);
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-12) var(--space-6);
+  border-radius: 2rem;
+  background: var(--color-card);
+  text-align: center;
+}
+
+.empty p {
+  max-width: 24rem;
+  margin: 0;
+}
+
+.error {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}

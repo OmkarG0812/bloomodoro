@@ -1,0 +1,6 @@
+.tree {
+  display: block;
+  /* Grow and flip from the bottom middle, so the mound stays on the ground */
+  transform-origin: 50% 100%;
+  user-select: none;
+}

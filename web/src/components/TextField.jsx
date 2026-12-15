@@ -53,7 +53,9 @@ function TextField({ label, type = 'text', icon, hint, ...props }) {
         )}
         <input
           id={id}
-          className={`${styles.input} ${isPassword ? styles.withToggle : ''}`}
+          className={[styles.input, icon && styles.withIcon, isPassword && styles.withToggle]
+            .filter(Boolean)
+            .join(' ')}
           type={isPassword && showPassword ? 'text' : type}
           aria-describedby={hint ? hintId : undefined}
           {...props}

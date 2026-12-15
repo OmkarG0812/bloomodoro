@@ -1,0 +1,262 @@
+/* Full screen and calm: no sidebar, just the blossom */
+.page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.top {
+  position: relative;
+  z-index: 1;
+  padding: var(--space-4) var(--space-6);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-pill);
+  color: var(--color-text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.back:hover {
+  background: var(--color-surface);
+}
+
+.stage {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4) var(--space-6) var(--space-12);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  width: min(100%, 30rem);
+  text-align: center;
+}
+
+.panel p {
+  margin: 0;
+}
+
+.title {
+  margin: var(--space-2) 0 0;
+  font-size: 2.25rem;
+}
+
+/* ---------- Setup ---------- */
+
+.lengths {
+  display: flex;
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Radio buttons styled as pills; the real input stays for keyboards and screen readers */
+.length {
+  position: relative;
+  padding: var(--space-2) var(--space-6);
+  border: 2px solid var(--color-action);
+  border-radius: var(--radius-pill);
+  color: var(--color-action);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.length input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.length:has(input:focus-visible) {
+  outline: 3px solid var(--color-action);
+  outline-offset: 3px;
+}
+
+.selected {
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+
+.subject {
+  width: min(100%, 22rem);
+  margin-bottom: var(--space-3);
+  text-align: left;
+}
+
+.tip {
+  max-width: 26rem;
+  margin-top: var(--space-6) !important;
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-size: 0.95rem;
+}
+
+/* ---------- Running ---------- */
+
+.clock {
+  font-family: var(--font-heading);
+  font-size: clamp(3.5rem, 12vw, 5.5rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.paused {
+  opacity: 0.55;
+}
+
+.pausedLabel {
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.chip {
+  padding: var(--space-1) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  font-weight: 700;
+}
+
+.sleeping {
+  width: 11rem;
+  height: auto;
+}
+
+.controls {
+  position: relative;
+  display: flex;
+  gap: var(--space-4);
+  margin-top: var(--space-2);
+}
+
+.round {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border: 2px solid var(--color-action);
+  border-radius: 50%;
+  background: var(--color-card);
+  color: var(--color-action);
+  cursor: pointer;
+}
+
+.round:hover {
+  background: var(--color-surface);
+}
+
+.primaryRound,
+.primaryRound:hover {
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+
+/* "Stop early?" pops up above the buttons */
+.confirm {
+  position: absolute;
+  bottom: calc(100% + var(--space-3));
+  left: 50%;
+  z-index: 2;
+  width: max-content;
+  max-width: 18rem;
+  padding: var(--space-4);
+  border: 1.5px solid rgb(217 139 171 / 0.45);
+  border-radius: var(--radius-md);
+  background: var(--color-card);
+  box-shadow: var(--shadow-soft);
+  text-align: left;
+  transform: translateX(-50%);
+}
+
+.confirmTitle {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.confirmButtons {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+/* ---------- After a session ---------- */
+
+.question {
+  margin-top: var(--space-3) !important;
+  font-weight: 700;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.note {
+  font-size: 0.95rem;
+}
+
+.forestLink {
+  width: 100%;
+  font-weight: 700;
+}
+
+/* ---------- A new garden reward ---------- */
+
+.reward {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-6);
+  border-radius: 1.5rem;
+  background: var(--color-card);
+  box-shadow: var(--shadow-soft);
+  animation: reward-in 0.6s ease-out both;
+}
+
+.rewardItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: left;
+}
+
+.rewardItem p {
+  margin: 0;
+}
+
+@keyframes reward-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reward {
+    animation: none;
+  }
+}

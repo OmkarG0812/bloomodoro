@@ -1,0 +1,83 @@
+.rewards {
+  margin-top: var(--space-12);
+}
+
+.heading h2 {
+  margin: 0 0 var(--space-1);
+}
+
+.heading p {
+  margin: 0 0 var(--space-6);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 40vw), 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-4) var(--space-4) var(--space-6);
+  border-radius: 1.5rem;
+  background: var(--color-card);
+  box-shadow: var(--shadow-soft);
+  text-align: center;
+}
+
+.art {
+  width: 100%;
+  max-width: 150px;
+  height: auto;
+  user-select: none;
+}
+
+/* Not earned yet: a faded, grey preview of what's coming */
+.locked {
+  background: var(--color-surface);
+  box-shadow: none;
+}
+
+.locked .art {
+  filter: grayscale(1);
+  opacity: 0.35;
+}
+
+.name {
+  margin: var(--space-2) 0 var(--space-1);
+  font-size: 1.15rem;
+}
+
+.goal,
+.earned,
+.count {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.earned {
+  color: var(--color-action);
+  font-weight: 700;
+}
+
+.bar {
+  width: 100%;
+  height: 0.5rem;
+  margin: var(--space-2) 0 var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--color-card);
+  overflow: hidden;
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  /* plum, so the filled part stands out clearly from the empty part */
+  background: var(--color-action);
+}
