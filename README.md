@@ -11,22 +11,26 @@ Each focus session fills the five petals of a cherry blossom while a little tree
 - The timer keeps running through reloads and closed tabs
 - 5-minute breaks with a sleepy Sakuroo
 - Study Forest: every planted tree, month by month
-- Garden rewards: 8 structures unlocked by trees planted, hours focused and study streaks
+- Garden rewards: 16 pieces unlocked by trees planted, hours focused, study streaks, finished tasks, flashcard reviews and games played
 - Home page with today's minutes, finished sessions, streak, today's tasks and the next reward
+- Ticking a task gives a petal burst, a sound, and counts towards garden rewards
+- Active recall: flashcard decks with spaced repetition (Leitner boxes), and timed "blurting"
+- Memory games: Petal Pairs, Sakuroo Says and Number Bloom, with best scores
+- Cute sound effects made in code with the Web Audio API (no audio files), with an on/off switch
+- The end-of-session chime rings on time even when the tab is in the background
 
 ## Coming next
 
-- Active recall tools, memory mini games and a full tasks page
-- Reports of study hours by week and month
+- Goals, and reports of study hours by week and month
+- A full tasks page and settings
 - Sakuroo, a mascot chatbot that helps with study doubts
-- Cute sound effects
 
 ## Running it on your computer
 
 You need Node.js 22.22 or newer.
 
 1. In the `web` folder, create a file called `.env.local` with your Supabase project's URL and publishable key (see `.env.example`).
-2. Run the SQL in `supabase/migrations` in the Supabase SQL editor, once.
+2. Run each SQL file in `supabase/migrations`, in order, in the Supabase SQL editor (once each).
 3. Then, in the `web` folder:
 
 ```
@@ -34,8 +38,8 @@ npm install
 npm run dev
 ```
 
-`npm test` runs the unit tests (timer maths, streaks, rewards, the forest layout).
+`npm test` runs the unit tests (timer maths, streaks, rewards, the forest layout, flashcard scheduling and the game rules).
 
 ## Design
 
-Concept art, the mascot, the trees, the growth stages and the garden structures were made with ChatGPT image generation. The original sheets are in `design/`, and `design/tools/split_sheets.py` cuts them into the single images the website uses.
+Concept art, the mascot, the trees, the growth stages and the garden pieces were made with ChatGPT image generation. The original sheets are in `design/`, and `design/tools/split_sheets.py` cuts them into the single images the website uses.
