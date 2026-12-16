@@ -211,3 +211,33 @@ export async function fetchBestScore(game, lowerIsBetter) {
   )
   return rows[0]?.score ?? null
 }
+
+// ---------- Garden island ----------
+
+// Every planted tree, oldest first (page by page, like fetchAllSessions)
+export async function fetchAllTrees() {
+  const pageSize = 1000
+  const rows = []
+  for (let from = 0; ; from += pageSize) {
+    const page = check(
+      await supabase
+        .from('focus_sessions')
+        .select('id, started_at, planned_minutes, focused_seconds, subject, tree_seed')
+        .eq('planted', true)
+        .order('started_at', { ascending: true })
+        .range(from, from + pageSize - 1),
+    )
+    rows.push(...page)
+    if (page.length < pageSize) return rows
+  }
+}
+
+// Where everything stands on the island
+export async function fetchPlots() {
+  return check(await supabase.from('garden_plots').select('id, kind, item, x, y'))
+}
+
+// rows: [{ kind: 'tree' | 'reward', item, x, y }]
+export async function plantInGarden(rows) {
+  return check(await supabase.from('garden_plots').insert(rows).select('id, kind, item, x, y'))
+}
