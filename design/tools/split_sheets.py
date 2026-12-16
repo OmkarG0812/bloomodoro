@@ -136,3 +136,38 @@ garden_canvas = save_set(structures, pieces(structures, 8), names, "garden", 420
 more = np.array(Image.open(src / "more-rewards-sheet.png").convert("RGBA"))
 names = ["flowerbed", "windchime", "bunnies", "well", "owl", "basin", "swing", "treehouse"]
 save_set(more, pieces(more, 8), names, "garden", 420, canvas=garden_canvas)
+
+
+# ---------- Island ground ----------
+
+def save_tight(rgba, found, names, folder, max_width):
+    """Small decorations: each cropped tightly, at most max_width wide."""
+    for piece, name in zip(found, names):
+        x0, y0, x1, y1 = piece["box"]
+        only = rgba.copy()
+        only[..., 3] = np.where(piece["mask"], rgba[..., 3], 0)
+        crop = Image.fromarray(only[y0:y1, x0:x1])
+        if crop.width > max_width:
+            crop = crop.resize((max_width, round(crop.height * max_width / crop.width)), Image.LANCZOS)
+        path = out / folder / f"{name}.webp"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        crop.save(path, "WEBP", quality=86, method=6)
+        print(path.relative_to(out), crop.size, f"{path.stat().st_size // 1024} KB")
+
+
+decor = np.array(Image.open(src / "decorations-sheet.png").convert("RGBA"))
+names = ["tuft", "tall-grass", "white-flowers", "pink-flowers", "fern", "boulder",
+         "stones", "stepping-stone", "stepping-stone-2", "petals", "bush", "pink-shrub"]
+save_tight(decor, pieces(decor, 12, merge=15), names, "island", 170)
+
+# The grass texture came out lime green; shift it to the warm yellow-olive of
+# the reference island, keeping (and slightly boosting) the painted detail.
+grass = np.array(Image.open(src / "grass-texture.png").convert("RGB")).astype(float)
+middle = np.median(grass.reshape(-1, 3), 0)
+recoloured = np.array([206.0, 198.0, 92.0]) + (grass - middle) * np.array([1.9, 1.7, 1.6])
+darker = np.clip((middle[1] - grass[..., 1]) / 12, 0, 1)[..., None]
+recoloured = recoloured * (1 - 0.25 * darker) + np.array([150.0, 150.0, 60.0]) * (0.25 * darker)
+texture = Image.fromarray(np.clip(recoloured, 0, 255).astype(np.uint8)).resize((512, 512), Image.LANCZOS)
+(out / "island").mkdir(parents=True, exist_ok=True)
+texture.save(out / "island" / "grass.webp", "WEBP", quality=82, method=6)
+print("island/grass.webp", texture.size, f"{(out / 'island' / 'grass.webp').stat().st_size // 1024} KB")
