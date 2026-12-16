@@ -1,14 +1,18 @@
 import { Route, Routes } from 'react-router'
 import { GuestOnly, RequireAuth } from './auth/RouteGuards.jsx'
 import AppLayout from './layouts/AppLayout.jsx'
+import Blurt from './pages/Blurt.jsx'
 import ComingSoon from './pages/ComingSoon.jsx'
 import Dashboard from './pages/Dashboard.jsx'
+import Deck from './pages/Deck.jsx'
 import Focus from './pages/Focus.jsx'
 import Forest from './pages/Forest.jsx'
 import Landing from './pages/Landing.jsx'
 import Login from './pages/Login.jsx'
 import NotFound from './pages/NotFound.jsx'
+import Recall from './pages/Recall.jsx'
 import SignUp from './pages/SignUp.jsx'
+import Study from './pages/Study.jsx'
 
 // Sections in the sidebar that aren't built yet
 const SOON = [
@@ -17,11 +21,6 @@ const SOON = [
     title: 'Tasks',
     description:
       'A full page for planning tasks and goals. For now, add today’s tasks on your Home page.',
-  },
-  {
-    path: '/recall',
-    title: 'Active recall',
-    description: 'Flashcards and “blurt” sessions that help you remember what you study.',
   },
   { path: '/games', title: 'Mini games', description: 'Short memory games for your breaks.' },
   {
@@ -75,6 +74,10 @@ function App() {
       >
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/forest" element={<Forest />} />
+        <Route path="/recall" element={<Recall />} />
+        <Route path="/recall/decks/:deckId" element={<Deck />} />
+        <Route path="/recall/decks/:deckId/study" element={<Study />} />
+        <Route path="/recall/blurt" element={<Blurt />} />
         {SOON.map((section) => (
           <Route
             key={section.path}

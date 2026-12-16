@@ -1,0 +1,466 @@
+/* Shared by the Recall, Deck, Study and Blurt pages */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  max-width: 60rem;
+}
+
+.narrow {
+  max-width: 40rem;
+}
+
+.intro h1,
+.section h2 {
+  margin: 0 0 var(--space-2);
+}
+
+.intro p {
+  max-width: 40rem;
+  margin: 0;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-2);
+  color: var(--color-text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+.error {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.muted {
+  margin: 0;
+}
+
+/* ---------- Deck list ---------- */
+
+.decks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deck {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  height: 100%;
+  padding: var(--space-6);
+  border-radius: 1.5rem;
+  background: var(--color-surface);
+}
+
+.deck h3 {
+  margin: 0;
+  font-size: 1.35rem;
+  overflow-wrap: anywhere;
+}
+
+.deck p {
+  margin: 0;
+}
+
+.deckActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: auto;
+}
+
+/* A text field with its button on the same line */
+.inlineForm {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+  max-width: 32rem;
+}
+
+.inlineForm > :first-child {
+  flex: 1;
+}
+
+/* ---------- Blurt card on the hub ---------- */
+
+.feature {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-6);
+  border-radius: 1.5rem;
+  background: var(--color-card);
+  box-shadow: var(--shadow-soft);
+}
+
+.feature img {
+  width: 8rem;
+  height: auto;
+}
+
+.feature h2 {
+  margin: 0 0 var(--space-2);
+}
+
+.feature p {
+  margin: 0 0 var(--space-4);
+}
+
+/* ---------- Cards in a deck ---------- */
+
+.addCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  border-radius: 1.5rem;
+  background: var(--color-surface);
+}
+
+.addCard button {
+  align-self: flex-start;
+}
+
+.cardList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cardRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-card);
+  box-shadow: var(--shadow-soft);
+}
+
+.cardText {
+  flex: 1;
+  min-width: 0;
+}
+
+.cardText p {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.cardFront {
+  font-weight: 700;
+}
+
+.cardMeta {
+  margin-top: var(--space-1) !important;
+  font-size: 0.85rem;
+}
+
+.iconButton {
+  display: flex;
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.iconButton:hover {
+  background: var(--color-surface);
+}
+
+/* Five dots showing which Leitner box a card is in */
+.boxDots {
+  display: inline-flex;
+  gap: 3px;
+  margin-right: var(--space-2);
+  vertical-align: middle;
+}
+
+.boxDots span {
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 1.5px solid var(--color-action);
+  border-radius: 50%;
+}
+
+.boxDots .filled {
+  background: var(--color-action);
+}
+
+.danger {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-6);
+  border-radius: 1.5rem;
+  background: var(--color-surface);
+}
+
+.danger p {
+  margin: 0;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* ---------- Studying: the flip card ---------- */
+
+.study {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+  max-width: 40rem;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.studyTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  align-self: stretch;
+  gap: var(--space-4);
+}
+
+.studyTop p {
+  margin: 0;
+  font-weight: 700;
+}
+
+.flip {
+  width: 100%;
+  perspective: 1200px;
+}
+
+.flipInner {
+  display: grid;
+  transition: transform 0.5s ease;
+  transform-style: preserve-3d;
+}
+
+.flipped {
+  transform: rotateY(180deg);
+}
+
+/* Both faces sit in the same grid cell, back to back */
+.face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  grid-area: 1 / 1;
+  min-height: 15rem;
+  padding: var(--space-8) var(--space-6);
+  border-radius: 1.5rem;
+  background: var(--color-card);
+  box-shadow: var(--shadow-soft);
+  backface-visibility: hidden;
+}
+
+.faceBack {
+  background: var(--color-surface);
+  transform: rotateY(180deg);
+}
+
+.faceLabel {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.faceText {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.answerButtons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.sakuroo {
+  width: 10rem;
+  height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flipInner {
+    transition: none;
+  }
+}
+
+/* ---------- Blurting ---------- */
+
+.lengths {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.lengths legend {
+  margin-bottom: var(--space-2);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.length {
+  position: relative;
+  padding: var(--space-2) var(--space-4);
+  border: 2px solid var(--color-action);
+  border-radius: var(--radius-pill);
+  color: var(--color-action);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.length input {
+  position: absolute;
+  opacity: 0;
+}
+
+.length:has(input:focus-visible) {
+  outline: 3px solid var(--color-highlight);
+  outline-offset: 2px;
+}
+
+.selected {
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+
+.blurtForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 32rem;
+}
+
+.blurtForm > button {
+  align-self: flex-start;
+}
+
+.writingTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.writingTop h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  overflow-wrap: anywhere;
+}
+
+.clock {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.bigArea textarea {
+  min-height: 18rem;
+}
+
+.recalled {
+  margin: 0;
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-card);
+  box-shadow: var(--shadow-soft);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.pastList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.past {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.past summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.past h3 {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: 1rem;
+}
+
+.past p {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.pastMeta {
+  font-weight: 400;
+}
+
+@media (max-width: 600px) {
+  .feature {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+  }
+
+  .inlineForm {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
