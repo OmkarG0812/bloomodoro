@@ -84,7 +84,7 @@ def ground_center(piece):
     return x0 + (xs.min() + xs.max()) / 2
 
 
-def save_set(rgba, found, names, folder, max_height):
+def save_set(rgba, found, names, folder, max_height, canvas=None):
     """Put every piece on one shared canvas size, bottom-centred on its mound,
     so they all line up and keep their size relative to each other."""
     half_width = 0
@@ -95,8 +95,13 @@ def save_set(rgba, found, names, folder, max_height):
         half_width = max(half_width, center - x0, x1 - center)
         height = max(height, y1 - y0)
     pad = 6
-    canvas_w = int(2 * half_width) + 2 * pad
-    canvas_h = int(height) + 2 * pad
+    if canvas:
+        # Use the size of an earlier set, so new pieces match the old ones
+        canvas_w, canvas_h = canvas
+        assert 2 * half_width <= canvas_w and height + pad <= canvas_h, "piece too big"
+    else:
+        canvas_w = int(2 * half_width) + 2 * pad
+        canvas_h = int(height) + 2 * pad
     scale = min(1, max_height / canvas_h)
 
     for piece, name in zip(found, names):
@@ -113,6 +118,7 @@ def save_set(rgba, found, names, folder, max_height):
         path.parent.mkdir(parents=True, exist_ok=True)
         canvas.save(path, "WEBP", quality=84, method=6)
         print(path.relative_to(out), canvas.size, f"{path.stat().st_size // 1024} KB")
+    return canvas_w, canvas_h
 
 
 trees = np.array(Image.open(src / "trees-sheet.png").convert("RGBA"))
@@ -124,4 +130,9 @@ save_set(growth, pieces(growth, 5), [f"stage-{i}" for i in range(1, 6)], "growth
 rgb = np.array(Image.open(src / "structures-sheet.png").convert("RGB"))
 structures = remove_checkerboard(rgb)
 names = ["lantern", "bench", "pond", "bridge", "torii", "teahouse", "pagoda", "statue"]
-save_set(structures, pieces(structures, 8), names, "garden", 420)
+garden_canvas = save_set(structures, pieces(structures, 8), names, "garden", 420)
+
+# Rewards for tasks, recall and games: same canvas as the structures above
+more = np.array(Image.open(src / "more-rewards-sheet.png").convert("RGBA"))
+names = ["flowerbed", "windchime", "bunnies", "well", "owl", "basin", "swing", "treehouse"]
+save_set(more, pieces(more, 8), names, "garden", 420, canvas=garden_canvas)
