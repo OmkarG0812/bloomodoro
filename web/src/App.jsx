@@ -1,5 +1,8 @@
 import { Route, Routes } from 'react-router'
 import { GuestOnly, RequireAuth } from './auth/RouteGuards.jsx'
+import NumberBloom from './games/NumberBloom.jsx'
+import PetalPairs from './games/PetalPairs.jsx'
+import SakurooSays from './games/SakurooSays.jsx'
 import AppLayout from './layouts/AppLayout.jsx'
 import Blurt from './pages/Blurt.jsx'
 import ComingSoon from './pages/ComingSoon.jsx'
@@ -7,6 +10,7 @@ import Dashboard from './pages/Dashboard.jsx'
 import Deck from './pages/Deck.jsx'
 import Focus from './pages/Focus.jsx'
 import Forest from './pages/Forest.jsx'
+import Games from './pages/Games.jsx'
 import Landing from './pages/Landing.jsx'
 import Login from './pages/Login.jsx'
 import NotFound from './pages/NotFound.jsx'
@@ -22,7 +26,6 @@ const SOON = [
     description:
       'A full page for planning tasks and goals. For now, add today’s tasks on your Home page.',
   },
-  { path: '/games', title: 'Mini games', description: 'Short memory games for your breaks.' },
   {
     path: '/reports',
     title: 'Reports',
@@ -78,6 +81,10 @@ function App() {
         <Route path="/recall/decks/:deckId" element={<Deck />} />
         <Route path="/recall/decks/:deckId/study" element={<Study />} />
         <Route path="/recall/blurt" element={<Blurt />} />
+        <Route path="/games" element={<Games />} />
+        <Route path="/games/pairs" element={<PetalPairs />} />
+        <Route path="/games/says" element={<SakurooSays />} />
+        <Route path="/games/numbers" element={<NumberBloom />} />
         {SOON.map((section) => (
           <Route
             key={section.path}
