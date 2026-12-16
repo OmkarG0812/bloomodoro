@@ -99,3 +99,115 @@ export async function setTaskDone(taskId, done) {
 export async function deleteTask(taskId) {
   return check(await supabase.from('tasks').delete().eq('id', taskId))
 }
+
+// ---------- Counts for garden rewards ----------
+
+// "How many rows?" without downloading the rows themselves
+async function countRows(query) {
+  const { count, error } = await query
+  if (error) throw error
+  return count ?? 0
+}
+
+export async function fetchActivityCounts() {
+  const head = { count: 'exact', head: true }
+  const [tasks, reviews, blurts, games] = await Promise.all([
+    countRows(supabase.from('tasks').select('id', head).eq('done', true)),
+    countRows(supabase.from('recall_reviews').select('id', head)),
+    countRows(supabase.from('blurts').select('id', head)),
+    countRows(supabase.from('game_scores').select('id', head)),
+  ])
+  return { tasks, reviews, blurts, games }
+}
+
+// ---------- Flashcards ----------
+
+export async function fetchDecks() {
+  return check(
+    await supabase
+      .from('decks')
+      .select('id, name, cards (box, due_date)')
+      .order('created_at', { ascending: true }),
+  )
+}
+
+export async function addDeck(name) {
+  return check(await supabase.from('decks').insert({ name }).select('id, name').single())
+}
+
+export async function deleteDeck(deckId) {
+  return check(await supabase.from('decks').delete().eq('id', deckId))
+}
+
+export async function fetchDeck(deckId) {
+  return check(
+    await supabase
+      .from('decks')
+      .select('id, name, cards (id, front, back, box, due_date, created_at)')
+      .eq('id', deckId)
+      .order('created_at', { referencedTable: 'cards', ascending: true })
+      .single(),
+  )
+}
+
+export async function addCard(deckId, front, back, dueDate) {
+  return check(
+    await supabase
+      .from('cards')
+      .insert({ deck_id: deckId, front, back, due_date: dueDate })
+      .select('id, front, back, box, due_date, created_at')
+      .single(),
+  )
+}
+
+export async function deleteCard(cardId) {
+  return check(await supabase.from('cards').delete().eq('id', cardId))
+}
+
+// Saves one answer: moves the card to its new box and due date, and keeps
+// a record of the review for garden rewards
+export async function saveReview(card, remembered, { box, dueDate }) {
+  check(await supabase.from('cards').update({ box, due_date: dueDate }).eq('id', card.id))
+  check(await supabase.from('recall_reviews').insert({ card_id: card.id, remembered }))
+}
+
+// ---------- Blurts ----------
+
+export async function fetchBlurts() {
+  return check(
+    await supabase
+      .from('blurts')
+      .select('id, topic, recalled, missed, minutes, created_at')
+      .order('created_at', { ascending: false })
+      .limit(20),
+  )
+}
+
+export async function saveBlurt({ topic, recalled, missed, minutes }) {
+  return check(
+    await supabase
+      .from('blurts')
+      .insert({ topic, recalled, missed, minutes })
+      .select('id, topic, recalled, missed, minutes, created_at')
+      .single(),
+  )
+}
+
+// ---------- Memory games ----------
+
+export async function saveGameScore(game, score) {
+  return check(await supabase.from('game_scores').insert({ game, score }))
+}
+
+// The best score so far. lowerIsBetter is for games scored in moves.
+export async function fetchBestScore(game, lowerIsBetter) {
+  const rows = check(
+    await supabase
+      .from('game_scores')
+      .select('score')
+      .eq('game', game)
+      .order('score', { ascending: lowerIsBetter })
+      .limit(1),
+  )
+  return rows[0]?.score ?? null
+}
