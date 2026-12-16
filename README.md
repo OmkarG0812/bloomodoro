@@ -2,7 +2,7 @@
 
 A calm, sakura-themed study website where your focus grows a garden.
 
-Each focus session fills the five petals of a cherry blossom while a little tree grows from a seed to full bloom. Finish the session and you can plant that tree in your Study Forest. Keep going and your garden earns lanterns, a koi pond, a red bridge and more.
+Each focus session fills the five petals of a cherry blossom while a little tree grows from a seed to full bloom. Finish the session and you can plant that tree wherever you like on your garden island. Keep going and your garden earns lanterns, a koi pond, a red bridge and more.
 
 ## What works so far
 
@@ -10,7 +10,7 @@ Each focus session fills the five petals of a cherry blossom while a little tree
 - Focus timer (15, 25 or 50 minutes) drawn as a blossom, with a tree that grows in five stages
 - The timer keeps running through reloads and closed tabs
 - 5-minute breaks with a sleepy Sakuroo
-- Study Forest: every planted tree, month by month
+- Study Forest: a painted island you can drag and zoom, where you choose the spot for every tree and reward. It grows a new ring of land when it fills up
 - Garden rewards: 16 pieces unlocked by trees planted, hours focused, study streaks, finished tasks, flashcard reviews and games played
 - Home page with today's minutes, finished sessions, streak, today's tasks and the next reward
 - Ticking a task gives a petal burst, a sound, and counts towards garden rewards
