@@ -1,0 +1,320 @@
+/* ---------- The window onto the island ---------- */
+
+.frame {
+  position: relative;
+}
+
+.viewport {
+  position: relative;
+  height: min(70vh, 44rem);
+  min-height: 24rem;
+  overflow: hidden;
+  border-radius: 2rem;
+  background: var(--color-bg);
+  box-shadow: inset 0 0 0 1px rgb(91 70 56 / 0.08);
+  cursor: grab;
+  /* our own dragging and pinching replace the browser's scrolling here */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.viewport:focus-visible {
+  outline: 3px solid var(--color-action);
+  outline-offset: 3px;
+}
+
+.grabbing {
+  cursor: grabbing;
+}
+
+.placing {
+  cursor: pointer;
+}
+
+/* A warm glow behind the island, like afternoon light */
+.sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 55%, rgb(255 244 222 / 0.9), transparent 70%),
+    linear-gradient(to bottom, #fbf3ea, var(--color-bg));
+  pointer-events: none;
+}
+
+/* Everything on the island moves together inside this box.
+   (0, 0) is the middle of the island; GardenIsland.jsx moves and zooms it. */
+.world {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+
+/* Used for a moment when the view glides to a new place */
+.gliding {
+  transition: transform 0.9s cubic-bezier(0.25, 0.8, 0.3, 1);
+}
+
+.ground {
+  position: absolute;
+  overflow: visible;
+}
+
+/* New land swells out of the sea, plot by plot (each blob grows from its
+   own centre, and the gooey filter melts it into the coast) */
+.freshLand {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: swell 1s ease-out both;
+}
+
+@keyframes swell {
+  from {
+    transform: scale(0);
+  }
+}
+
+/* ---------- Plots, decorations and planted things ---------- */
+
+.spots {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  z-index: 2;
+}
+
+.spot,
+.spotActive {
+  fill: rgb(255 255 255 / 0.35);
+  stroke: var(--color-action);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+  animation: glow 1.6s ease-in-out infinite alternate;
+}
+
+.spotActive {
+  fill: rgb(255 255 255 / 0.75);
+  stroke-width: 3;
+  stroke-dasharray: none;
+  animation: none;
+}
+
+@keyframes glow {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.decoration {
+  position: absolute;
+  height: auto;
+  pointer-events: none;
+}
+
+.popIn {
+  animation: pop 0.6s 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.3;
+  }
+}
+
+/* A planted tree or reward. Its point (left, top) is the middle of its
+   plot, so the picture is moved up until its grassy base sits there. */
+.item {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: translate(-50%, -90%);
+  cursor: pointer;
+}
+
+.item img {
+  display: block;
+  height: auto;
+  pointer-events: none;
+}
+
+.item:focus-visible {
+  outline: 3px solid var(--color-action);
+  outline-offset: 2px;
+  border-radius: 1rem;
+}
+
+.selected img {
+  filter: drop-shadow(0 0 6px rgb(255 255 255 / 0.95)) drop-shadow(0 0 2px var(--color-action));
+}
+
+/* While choosing a spot, planted things fade so the free plots show */
+.faded {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.ghost {
+  opacity: 0.7;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 8px rgb(91 70 56 / 0.25));
+}
+
+/* Trees sway in the breeze, each at its own speed, from the trunk's base */
+.sway {
+  display: block;
+  transform-origin: 50% 92%;
+  animation: sway var(--sway-time) ease-in-out var(--sway-delay) infinite alternate;
+}
+
+@keyframes sway {
+  from {
+    transform: rotate(-1.2deg);
+  }
+  to {
+    transform: rotate(1.2deg);
+  }
+}
+
+/* A new tree grows up out of the ground with a little bounce */
+.justPlanted {
+  animation: grow 0.9s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+@keyframes grow {
+  from {
+    transform: translate(-50%, -90%) scale(0.15);
+    opacity: 0;
+  }
+}
+
+/* The burst of petals sits at the tree's base */
+.justPlanted > span:last-child {
+  top: 88%;
+  left: 50%;
+  scale: 2.2;
+}
+
+.rewardPicture {
+  position: relative;
+  display: block;
+}
+
+/* The stone lantern's warm light flickers softly */
+.glow {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 214 140 / 0.75), transparent);
+  translate: -50% 0;
+  animation: flicker 3.2s ease-in-out infinite alternate;
+}
+
+@keyframes flicker {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 0.9;
+  }
+}
+
+/* ---------- Info card, controls ---------- */
+
+.info {
+  position: absolute;
+  width: max-content;
+  max-width: 15rem;
+  padding: var(--space-3) var(--space-8) var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-card);
+  box-shadow: var(--shadow-soft);
+  color: var(--color-text);
+  font-size: 0.9rem;
+  cursor: default;
+  /* stays the same size on screen however far you zoom */
+  transform: translate(-50%, -100%) scale(calc(1 / var(--zoom, 1)));
+  transform-origin: 50% 100%;
+}
+
+.info p {
+  margin: 0;
+}
+
+.infoTitle {
+  font-weight: 700;
+}
+
+.infoClose {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  display: flex;
+  padding: var(--space-1);
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.controls {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.controls button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-card);
+  box-shadow: var(--shadow-soft);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.controls button:hover {
+  background: var(--color-surface);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gliding {
+    transition: none;
+  }
+
+  .sway,
+  .glow,
+  .spot,
+  .freshLand,
+  .popIn,
+  .justPlanted {
+    animation: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .viewport {
+    height: 62vh;
+    border-radius: 1.5rem;
+  }
+}

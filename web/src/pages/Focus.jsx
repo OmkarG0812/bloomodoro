@@ -513,8 +513,8 @@ function Outcome({ outcome, onPlant, onRetrySave, onBreak, onStartAgain, onDone 
             Start another session
           </Button>
           {planted && (
-            <Link to="/forest" className={styles.forestLink}>
-              Visit your forest
+            <Link to={`/forest?plant=${outcome.sessionId}`} className={styles.forestLink}>
+              Choose where it grows
             </Link>
           )}
         </div>

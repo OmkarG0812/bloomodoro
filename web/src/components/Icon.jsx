@@ -67,6 +67,8 @@ const PATHS = {
   stop: <rect x="6.5" y="6.5" width="11" height="11" rx="2" />,
   arrowLeft: <path d="M19 12H5M11 6l-6 6 6 6" />,
   plus: <path d="M12 5v14M5 12h14" />,
+  minus: <path d="M5 12h14" />,
+  fit: <path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15" />,
   soundOn: (
     <>
       <path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4Z" />

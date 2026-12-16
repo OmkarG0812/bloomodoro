@@ -1,55 +1,70 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import Button from '../components/Button.jsx'
-import Icon from '../components/Icon.jsx'
-import GardenRewards from '../forest/GardenRewards.jsx'
-import { artHeight, GARDEN_ART } from '../forest/gardenArt.js'
-import { mixIntoMeadow } from '../forest/meadow.js'
 import { loadGarden } from '../forest/garden.js'
-import { isUnlocked, REWARDS } from '../forest/rewards.js'
-import Tree from '../forest/Tree.jsx'
-import seedInGround from '../assets/growth/stage-1.webp'
-import { addMonths, monthName, startOfMonth } from '../lib/dates.js'
-import { fetchPlantedTrees } from '../lib/db.js'
+import { artHeight, GARDEN_ART } from '../forest/gardenArt.js'
+import GardenIsland from '../forest/GardenIsland.jsx'
+import GardenRewards from '../forest/GardenRewards.jsx'
+import { autoSpot, cellKey, islandCells, radiusFor } from '../forest/island.js'
+import { isUnlocked, rewardGoal, REWARDS } from '../forest/rewards.js'
+import { treeDrawing } from '../forest/treeDrawing.js'
+import { fetchAllTrees, fetchPlots, plantInGarden } from '../lib/db.js'
+import { play } from '../sound/sound.js'
 import styles from './Forest.module.css'
 
-// Your Study Forest: every tree planted in one month (which doubles as that
-// month's study report), with the garden rewards you've earned among them.
-function Forest() {
-  const [month, setMonth] = useState(() => startOfMonth())
-  // `loaded` remembers which month the trees belong to, so an old month's
-  // trees never show under a new month's heading while it loads
-  const [loaded, setLoaded] = useState({ month: null, trees: [] })
-  const [garden, setGarden] = useState(null) // all-time totals for the rewards
-  const [error, setError] = useState('')
+function shortDate(iso) {
+  return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
+}
 
-  const isThisMonth = month.getTime() === startOfMonth().getTime()
-
-  function changeMonth(step) {
-    setError('')
-    setMonth((current) => addMonths(current, step))
+// Turns a tree or a reward into what the island and the tray need to show
+function describeTree(tree) {
+  const what = `${tree.planned_minutes} minutes of ${tree.subject || 'focus'}`
+  return {
+    key: `tree:${tree.id}`,
+    kind: 'tree',
+    item: tree.id,
+    tree,
+    title: `Planted ${shortDate(tree.started_at)}`,
+    details: what,
+    label: `Tree from ${shortDate(tree.started_at)}, ${what}`,
+    short: `${tree.planned_minutes} min · ${shortDate(tree.started_at)}`,
   }
+}
 
-  // The trees of the month on screen
-  useEffect(() => {
-    let cancelled = false // ignore the answer if the student has already moved to another month
-    fetchPlantedTrees(month, addMonths(month, 1))
-      .then((rows) => {
-        if (!cancelled) setLoaded({ month: month.getTime(), trees: rows })
-      })
-      .catch(() => {
-        if (!cancelled) setError("Couldn't load your forest. Check your internet connection.")
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [month])
+function describeReward(reward) {
+  return {
+    key: `reward:${reward.id}`,
+    kind: 'reward',
+    item: reward.id,
+    reward,
+    title: reward.name,
+    details: `Earned: ${rewardGoal(reward).toLowerCase()}`,
+    label: `${reward.name}, a garden reward`,
+    short: reward.name,
+  }
+}
 
-  // The all-time totals, only once: they don't change when the month does
+// Your Study Forest: an island you can explore, where you choose a spot
+// for every tree you plant and every garden reward you earn.
+function Forest() {
+  const [searchParams] = useSearchParams()
+  const [garden, setGarden] = useState(null) // { stats, trees, plots }
+  const [error, setError] = useState('')
+  // Coming from the focus timer with ?plant=<session id> gets that tree
+  // ready to plant straight away
+  const [placingKey, setPlacingKey] = useState(() => {
+    const sessionId = searchParams.get('plant')
+    return sessionId ? `tree:${sessionId}` : null
+  })
+  const [freshKeys, setFreshKeys] = useState(() => new Set())
+  const [plantedKey, setPlantedKey] = useState(null)
+  const [news, setNews] = useState('')
+
   useEffect(() => {
     let cancelled = false
-    loadGarden()
-      .then(({ stats }) => {
-        if (!cancelled) setGarden(stats)
+    Promise.all([loadGarden(), fetchAllTrees(), fetchPlots()])
+      .then(([{ stats }, trees, plots]) => {
+        if (!cancelled) setGarden({ stats, trees, plots })
       })
       .catch(() => {
         if (!cancelled) setError("Couldn't load your forest. Check your internet connection.")
@@ -59,40 +74,147 @@ function Forest() {
     }
   }, [])
 
-  const isLoading = loaded.month !== month.getTime() || garden === null
-  const trees = isLoading ? [] : loaded.trees
-  const structures = isLoading ? [] : REWARDS.filter((reward) => isUnlocked(reward, garden))
+  // Everything below is worked out from the three lists above
+  const island = useMemo(() => {
+    if (!garden) return null
+    const treesById = new Map(garden.trees.map((tree) => [tree.id, tree]))
+    const unlocked = REWARDS.filter((reward) => isUnlocked(reward, garden.stats))
+    const placedThings = new Set(garden.plots.map((plot) => `${plot.kind}:${plot.item}`))
 
-  const totalMinutes = trees.reduce((sum, tree) => sum + Math.round(tree.focused_seconds / 60), 0)
+    const items = garden.plots
+      .map((plot) => {
+        if (plot.kind === 'tree') {
+          const tree = treesById.get(plot.item)
+          return tree && { ...describeTree(tree), x: plot.x, y: plot.y }
+        }
+        const reward = REWARDS.find((r) => r.id === plot.item)
+        return reward && { ...describeReward(reward), x: plot.x, y: plot.y }
+      })
+      .filter(Boolean)
+
+    // Waiting to be planted: newest trees first, then garden rewards
+    const waiting = [
+      ...garden.trees
+        .filter((tree) => !placedThings.has(`tree:${tree.id}`))
+        .reverse()
+        .map(describeTree),
+      ...unlocked.filter((r) => !placedThings.has(`reward:${r.id}`)).map(describeReward),
+    ]
+
+    const takenKeys = new Set(garden.plots.map((plot) => cellKey(plot.x, plot.y)))
+    const cells = islandCells(radiusFor(takenKeys))
+    return { items, waiting, cells, takenKeys, unlocked }
+  }, [garden])
+
+  const placing = island?.waiting.find((thing) => thing.key === placingKey) ?? null
+
+  // Adds new plots to the garden, celebrates, and saves them.
+  // rows: [{ thing, x, y }]
+  async function plant(rows) {
+    const before = island.cells
+    const added = rows.map(({ thing, x, y }) => ({
+      id: `new-${thing.key}`,
+      kind: thing.kind,
+      item: thing.item,
+      x,
+      y,
+    }))
+    const plots = [...garden.plots, ...added]
+    setGarden({ ...garden, plots })
+    setPlantedKey(rows.length === 1 ? rows[0].thing.key : null)
+    play(rows.length === 1 ? 'plant' : 'win')
+
+    // Did the island need to grow to keep some space free?
+    const taken = new Set(plots.map((plot) => cellKey(plot.x, plot.y)))
+    const oldKeys = new Set(before.map((cell) => cellKey(cell.x, cell.y)))
+    const grown = islandCells(radiusFor(taken)).filter((c) => !oldKeys.has(cellKey(c.x, c.y)))
+    if (grown.length > 0) {
+      setFreshKeys(new Set(grown.map((c) => cellKey(c.x, c.y))))
+      setNews(`Your island grew! ${grown.length} new plots to plant on.`)
+      setTimeout(() => play('reward'), 700)
+      setTimeout(() => setFreshKeys(new Set()), 2000)
+    } else {
+      setNews('')
+    }
+
+    try {
+      const saved = await plantInGarden(rows.map(({ thing, x, y }) => ({ kind: thing.kind, item: thing.item, x, y })))
+      setGarden((current) => ({
+        ...current,
+        plots: [...current.plots.filter((plot) => !String(plot.id).startsWith('new-')), ...saved],
+      }))
+    } catch {
+      setGarden((current) => ({
+        ...current,
+        plots: current.plots.filter((plot) => !String(plot.id).startsWith('new-')),
+      }))
+      setError("That didn't save. Check your connection and try planting again.")
+    }
+  }
+
+  function placeAt(x, y) {
+    const thing = placing
+    // Ready for the next one straight away, if more are waiting
+    const next = island.waiting.find((w) => w.key !== thing.key)
+    setPlacingKey(next ? next.key : null)
+    plant([{ thing, x, y }])
+  }
+
+  // "Choose for me": a good spot for the one being planted
+  function placeForMe() {
+    const spot = autoSpot(island.cells, island.takenKeys)
+    if (spot) placeAt(spot.x, spot.y)
+  }
+
+  // "Plant them all for me": every waiting thing, one after another,
+  // letting the island grow whenever it fills up
+  function plantAll() {
+    const taken = new Set(island.takenKeys)
+    const rows = island.waiting.map((thing) => {
+      const spot = autoSpot(islandCells(radiusFor(taken)), taken)
+      taken.add(cellKey(spot.x, spot.y))
+      return { thing, x: spot.x, y: spot.y }
+    })
+    setPlacingKey(null)
+    plant(rows)
+  }
+
+  if (error && !garden) {
+    return (
+      <div className={styles.page}>
+        <h1>Your forest</h1>
+        <p className={styles.error} role="alert">
+          {error}
+        </p>
+      </div>
+    )
+  }
+
+  if (!island) {
+    return (
+      <div className={styles.page}>
+        <h1>Your forest</h1>
+        <p>Walking out to your island…</p>
+      </div>
+    )
+  }
+
+  const { stats } = garden
+  const totalMinutes = garden.trees.reduce((sum, tree) => sum + Math.round(tree.focused_seconds / 60), 0)
   const hours = Math.floor(totalMinutes / 60)
-  const minutesLeft = totalMinutes % 60
 
   return (
     <div className={styles.page}>
       <header className={styles.header}>
         <h1>Your forest</h1>
-        <div className={styles.months}>
-          <button
-            type="button"
-            className={styles.arrow}
-            onClick={() => changeMonth(-1)}
-            aria-label="Previous month"
-          >
-            <Icon name="arrowLeft" size={20} />
-          </button>
-          <p className={styles.month} aria-live="polite">
-            {monthName(month)}
-          </p>
-          <button
-            type="button"
-            className={`${styles.arrow} ${styles.next}`}
-            onClick={() => changeMonth(1)}
-            disabled={isThisMonth}
-            aria-label="Next month"
-          >
-            <Icon name="arrowLeft" size={20} />
-          </button>
-        </div>
+        <p className={styles.summary}>
+          <strong>
+            {garden.trees.length} {garden.trees.length === 1 ? 'tree' : 'trees'}
+          </strong>{' '}
+          · {hours > 0 && `${hours} h `}
+          {totalMinutes % 60} min of focus · {island.unlocked.length} of {REWARDS.length} garden
+          rewards
+        </p>
       </header>
 
       {error && (
@@ -101,68 +223,115 @@ function Forest() {
         </p>
       )}
 
-      {isLoading && !error && <p>Walking through your forest…</p>}
-
-      {!isLoading && trees.length === 0 && (
-        <div className={styles.empty}>
-          <img src={seedInGround} width="150" height="143" alt="" />
-          <p>
-            {isThisMonth
-              ? 'No trees yet this month. Finish a focus session to plant one.'
-              : 'No trees were planted this month.'}
-          </p>
-          {isThisMonth && <Button to="/focus">Start focusing</Button>}
-        </div>
+      {placing ? (
+        <section className={styles.planting} aria-live="polite">
+          <Thumbnail thing={placing} />
+          <div className={styles.plantingText}>
+            <p className={styles.plantingTitle}>
+              Where should {placing.kind === 'tree' ? 'this tree' : `the ${placing.title.toLowerCase()}`}{' '}
+              grow?
+            </p>
+            <p>Tap a glowing spot on the island{island.waiting.length > 1 && `, ${island.waiting.length - 1} more waiting after this`}.</p>
+          </div>
+          <div className={styles.buttons}>
+            <Button variant="quiet" onClick={placeForMe}>
+              Choose for me
+            </Button>
+            <Button variant="quiet" onClick={() => setPlacingKey(null)}>
+              Done for now
+            </Button>
+          </div>
+        </section>
+      ) : (
+        island.waiting.length > 0 && (
+          <section className={styles.tray} aria-labelledby="waiting-title">
+            <div className={styles.trayTop}>
+              <h2 id="waiting-title">Ready to plant</h2>
+              {island.waiting.length > 1 && (
+                <Button variant="quiet" onClick={plantAll}>
+                  Plant them all for me
+                </Button>
+              )}
+            </div>
+            <ul className={styles.trayList}>
+              {island.waiting.map((thing) => (
+                <li key={thing.key}>
+                  <button
+                    type="button"
+                    className={styles.trayItem}
+                    onClick={() => setPlacingKey(thing.key)}
+                  >
+                    <Thumbnail thing={thing} />
+                    <span>{thing.short}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
       )}
 
-      {!isLoading && trees.length > 0 && (
-        <p className={styles.summary}>
-          <strong>
-            {trees.length} {trees.length === 1 ? 'tree' : 'trees'}
-          </strong>{' '}
-          · {hours > 0 && `${hours} h `}
-          {minutesLeft} min of focus
+      {news && (
+        <p className={styles.news} role="status">
+          {news}
         </p>
       )}
 
-      {!isLoading && (trees.length > 0 || structures.length > 0) && (
-        <ul className={styles.meadow} aria-label={`Your forest in ${monthName(month)}`}>
-          {mixIntoMeadow(trees, structures).map((spot) =>
-            spot.type === 'tree' ? (
-              <TreePlot key={spot.item.id} tree={spot.item} />
-            ) : (
-              <li key={spot.item.id} className={`${styles.plot} ${styles.structure}`}>
-                <img
-                  src={GARDEN_ART[spot.item.id]}
-                  width="115"
-                  height={artHeight(115)}
-                  alt=""
-                  draggable="false"
-                />
-                <span className={styles.caption}>{spot.item.name}</span>
-              </li>
-            ),
-          )}
-        </ul>
+      <GardenIsland
+        cells={island.cells}
+        items={island.items}
+        placing={placing}
+        onPlace={placeAt}
+        onCancelPlacing={() => setPlacingKey(null)}
+        freshKeys={freshKeys}
+        plantedKey={plantedKey}
+      />
+
+      <p className={styles.hint}>
+        <span className={styles.forMouse}>
+          Drag to look around · Ctrl + scroll or the buttons to zoom · Click a tree to see when
+          you planted it
+        </span>
+        <span className={styles.forTouch}>
+          Drag to look around · Pinch to zoom · Tap a tree to see when you planted it
+        </span>
+      </p>
+
+      {garden.trees.length === 0 && island.waiting.length === 0 && (
+        <div className={styles.empty}>
+          <p>Your island is waiting for its first tree. Finish a focus session to plant one.</p>
+          <Button to="/focus">Start focusing</Button>
+        </div>
       )}
 
-      {!isLoading && <GardenRewards stats={garden} />}
+      <GardenRewards stats={stats} />
     </div>
   )
 }
 
-function TreePlot({ tree }) {
-  const day = new Date(tree.started_at).toLocaleDateString('en-IN', {
-    day: 'numeric',
-    month: 'short',
-  })
-  const caption = `${day} · ${tree.planned_minutes} min${tree.subject ? ` · ${tree.subject}` : ''}`
-
+// A small picture of a tree or reward, for the tray
+function Thumbnail({ thing }) {
+  if (thing.kind === 'tree') {
+    const drawing = treeDrawing(thing.tree.tree_seed, thing.tree.planned_minutes)
+    return (
+      <img
+        className={styles.thumb}
+        src={drawing.src}
+        width="64"
+        height="49"
+        alt=""
+        style={{ transform: `scaleX(${drawing.flipped ? -1 : 1})` }}
+      />
+    )
+  }
   return (
-    <li className={styles.plot} title={caption}>
-      <Tree seed={tree.tree_seed} minutes={tree.planned_minutes} size={170} />
-      <span className={styles.caption}>{caption}</span>
-    </li>
+    <img
+      className={styles.thumb}
+      src={GARDEN_ART[thing.reward.id]}
+      width="64"
+      height={artHeight(64)}
+      alt=""
+    />
   )
 }
 
