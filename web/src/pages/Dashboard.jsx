@@ -7,10 +7,11 @@ import TaskList from '../components/TaskList.jsx'
 import { isFinished, progress } from '../focus/timerMath.js'
 import { loadTimer } from '../focus/timerStorage.js'
 import { artHeight, GARDEN_ART } from '../forest/gardenArt.js'
-import { gardenStats, nextReward, rewardCount } from '../forest/rewards.js'
+import { gardenStats, nextReward, rewardCount, rewardsUnlockedByChange } from '../forest/rewards.js'
 import Tree from '../forest/Tree.jsx'
+import useRewardToast from '../forest/useRewardToast.jsx'
 import { addMonths, startOfMonth } from '../lib/dates.js'
-import { fetchAllSessions, fetchPlantedTrees } from '../lib/db.js'
+import { fetchActivityCounts, fetchAllSessions, fetchPlantedTrees } from '../lib/db.js'
 import { currentStreak, todayStats } from '../lib/stats.js'
 import styles from './Dashboard.module.css'
 
@@ -27,7 +28,9 @@ function Dashboard() {
   const name = user?.user_metadata?.name
   const [sessions, setSessions] = useState(null) // every session, for stats, streak and rewards
   const [trees, setTrees] = useState(null) // this month's planted trees
+  const [counts, setCounts] = useState(null) // finished tasks, reviews, games (all time)
   const [loadError, setLoadError] = useState('')
+  const [rewardToast, showRewards] = useRewardToast()
   const timer = loadTimer(user.id) // a session that's still running, if any
 
   useEffect(() => {
@@ -36,11 +39,13 @@ function Dashboard() {
     Promise.all([
       fetchAllSessions(),
       fetchPlantedTrees(month, addMonths(month, 1)),
+      fetchActivityCounts(),
     ])
-      .then(([sessionRows, treeRows]) => {
+      .then(([sessionRows, treeRows, countRows]) => {
         if (cancelled) return
         setSessions(sessionRows)
         setTrees(treeRows)
+        setCounts(countRows)
       })
       .catch(() => {
         if (!cancelled) {
@@ -54,7 +59,18 @@ function Dashboard() {
 
   const today = sessions ? todayStats(sessions) : null
   const streak = sessions ? currentStreak(sessions) : null
-  const garden = sessions ? gardenStats(sessions) : null
+  const garden = sessions && counts ? gardenStats(sessions, counts) : null
+
+  // A task was ticked or unticked: update the count, and celebrate if
+  // that tick earned a garden reward
+  function handleTaskToggled(done) {
+    if (!counts) return
+    const next = { ...counts, tasks: counts.tasks + (done ? 1 : -1) }
+    setCounts(next)
+    if (done && sessions) {
+      showRewards(rewardsUnlockedByChange(gardenStats(sessions, next), 'tasks', 1))
+    }
+  }
 
   return (
     <div className={styles.page}>
@@ -86,11 +102,12 @@ function Dashboard() {
               label="Streak"
             />
           </ul>
-          <TaskList />
+          <TaskList onToggled={handleTaskToggled} />
         </div>
       </div>
 
       <ForestStrip trees={trees} garden={garden} />
+      {rewardToast}
     </div>
   )
 }

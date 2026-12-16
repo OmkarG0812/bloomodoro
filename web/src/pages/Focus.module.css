@@ -10,7 +10,28 @@
 .top {
   position: relative;
   z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   padding: var(--space-4) var(--space-6);
+}
+
+/* The round sound on/off button, top right */
+.sound {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-card);
+  box-shadow: var(--shadow-soft);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.sound[aria-pressed='false'] {
+  color: rgb(91 70 56 / 0.7);
 }
 
 .back {
@@ -221,42 +242,4 @@
 .forestLink {
   width: 100%;
   font-weight: 700;
-}
-
-/* ---------- A new garden reward ---------- */
-
-.reward {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-4) var(--space-6);
-  border-radius: 1.5rem;
-  background: var(--color-card);
-  box-shadow: var(--shadow-soft);
-  animation: reward-in 0.6s ease-out both;
-}
-
-.rewardItem {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  text-align: left;
-}
-
-.rewardItem p {
-  margin: 0;
-}
-
-@keyframes reward-in {
-  from {
-    opacity: 0;
-    transform: translateY(0.75rem) scale(0.96);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .reward {
-    animation: none;
-  }
 }

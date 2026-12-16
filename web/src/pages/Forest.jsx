@@ -4,11 +4,12 @@ import Icon from '../components/Icon.jsx'
 import GardenRewards from '../forest/GardenRewards.jsx'
 import { artHeight, GARDEN_ART } from '../forest/gardenArt.js'
 import { mixIntoMeadow } from '../forest/meadow.js'
-import { gardenStats, isUnlocked, REWARDS } from '../forest/rewards.js'
+import { loadGarden } from '../forest/garden.js'
+import { isUnlocked, REWARDS } from '../forest/rewards.js'
 import Tree from '../forest/Tree.jsx'
 import seedInGround from '../assets/growth/stage-1.webp'
 import { addMonths, monthName, startOfMonth } from '../lib/dates.js'
-import { fetchAllSessions, fetchPlantedTrees } from '../lib/db.js'
+import { fetchPlantedTrees } from '../lib/db.js'
 import styles from './Forest.module.css'
 
 // Your Study Forest: every tree planted in one month (which doubles as that
@@ -46,9 +47,9 @@ function Forest() {
   // The all-time totals, only once: they don't change when the month does
   useEffect(() => {
     let cancelled = false
-    fetchAllSessions()
-      .then((sessions) => {
-        if (!cancelled) setGarden(gardenStats(sessions))
+    loadGarden()
+      .then(({ stats }) => {
+        if (!cancelled) setGarden(stats)
       })
       .catch(() => {
         if (!cancelled) setError("Couldn't load your forest. Check your internet connection.")

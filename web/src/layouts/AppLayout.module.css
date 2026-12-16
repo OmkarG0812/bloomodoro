@@ -89,6 +89,10 @@
   background: var(--color-surface);
 }
 
+.logout[aria-pressed='false'] {
+  color: rgb(91 70 56 / 0.75);
+}
+
 /* ---------- Page area ---------- */
 
 .main {
@@ -101,6 +105,7 @@
 @media (max-width: 900px) {
   .shell {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr; /* the top bar keeps its height on short pages */
   }
 
   .sidebar {
@@ -138,6 +143,27 @@
 
   .name {
     display: none;
+  }
+
+  /* On small screens the account area sits beside the logo in one row,
+     as icons only. The words stay for screen readers. */
+  .account {
+    display: flex;
+    gap: var(--space-1);
+  }
+
+  .logout {
+    width: auto;
+    padding: var(--space-2);
+  }
+
+  .accountLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .main {

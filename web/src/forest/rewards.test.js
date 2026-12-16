@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { longestStreak } from '../lib/stats.js'
-import { gardenStats, nextReward, rewardCount, REWARDS, rewardsUnlockedBy } from './rewards.js'
+import {
+  BLURT_WORTH,
+  gardenStats,
+  nextReward,
+  rewardCount,
+  rewardGoal,
+  REWARDS,
+  rewardsUnlockedBy,
+  rewardsUnlockedByChange,
+} from './rewards.js'
 
 // A session on a given local date, at 10 am
 function session(id, date, { minutes = 25, completed = true, planted = true } = {}) {
@@ -70,5 +79,47 @@ describe('garden rewards', () => {
     const pond = REWARDS.find((reward) => reward.id === 'pond')
     expect(rewardCount(bench, stats)).toBe('3 / 5 trees')
     expect(rewardCount(pond, stats)).toBe('2.4 / 5 h')
+  })
+})
+
+describe('rewards for tasks, recall and games', () => {
+  const none = gardenStats([], { tasks: 0, reviews: 0, blurts: 0, games: 0 })
+
+  it('the first finished task grows a flower bed', () => {
+    const stats = { ...none, tasks: 1 }
+    expect(rewardsUnlockedByChange(stats, 'tasks', 1).map((reward) => reward.id)).toEqual([
+      'flowerbed',
+    ])
+  })
+
+  it('counts a blurt as several flashcard reviews', () => {
+    const stats = gardenStats([], { reviews: 3, blurts: 2 })
+    expect(stats.recall).toBe(3 + 2 * BLURT_WORTH)
+  })
+
+  it('a blurt that reaches 25 reviews brings the owl', () => {
+    const stats = gardenStats([], { reviews: 20, blurts: 1 })
+    expect(rewardsUnlockedByChange(stats, 'recall', BLURT_WORTH).map((reward) => reward.id)).toEqual(
+      ['owl'],
+    )
+  })
+
+  it('the third game puts up the swing, the fourth gives nothing new', () => {
+    expect(rewardsUnlockedByChange({ ...none, games: 3 }, 'games', 1).map((r) => r.id)).toEqual([
+      'swing',
+    ])
+    expect(rewardsUnlockedByChange({ ...none, games: 4 }, 'games', 1)).toEqual([])
+  })
+
+  it('every reward has a picture-friendly id, a goal and a count', () => {
+    expect(new Set(REWARDS.map((reward) => reward.id)).size).toBe(16)
+    for (const reward of REWARDS) {
+      expect(rewardGoal(reward)).not.toBe('')
+      expect(rewardCount(reward, none)).toMatch(/^0 \/ /)
+    }
+  })
+
+  it('suggests the flower bed after the first tree', () => {
+    expect(nextReward({ ...none, trees: 1 }).id).toBe('flowerbed')
   })
 })

@@ -5,6 +5,7 @@ import Blossom from '../components/Blossom.jsx'
 import Button from '../components/Button.jsx'
 import FallingPetals from '../components/FallingPetals.jsx'
 import Icon from '../components/Icon.jsx'
+import SoundToggle from '../components/SoundToggle.jsx'
 import TextField from '../components/TextField.jsx'
 import GrowingTree from '../focus/GrowingTree.jsx'
 import {
@@ -18,12 +19,14 @@ import {
 } from '../focus/timerMath.js'
 import { clearTimer, loadTimer, saveTimer } from '../focus/timerStorage.js'
 import { tipOfTheDay } from '../focus/tips.js'
-import { artHeight, GARDEN_ART } from '../forest/gardenArt.js'
+import { loadGarden } from '../forest/garden.js'
+import NewRewards from '../forest/NewRewards.jsx'
 import { rewardsUnlockedBy } from '../forest/rewards.js'
 import Tree from '../forest/Tree.jsx'
 import sleepingSakuroo from '../assets/sakuroo-sleeping.webp'
 import { formatClock } from '../lib/dates.js'
-import { fetchAllSessions, saveSession, setPlanted } from '../lib/db.js'
+import { saveSession, setPlanted } from '../lib/db.js'
+import { play } from '../sound/sound.js'
 import styles from './Focus.module.css'
 
 const LENGTHS = [15, 25, 50]
@@ -63,6 +66,19 @@ function Focus() {
     return () => clearInterval(interval)
   }, [isRunning, timer])
 
+  // Browsers slow down repeating timers in background tabs (sometimes to
+  // once a minute), so the ticks above could notice the end late. One
+  // timeout set for the exact end time is kept on time, so the chime rings
+  // when the session really ends, even while you're in another tab.
+  useEffect(() => {
+    if (!isRunning) return
+    const timeout = setTimeout(() => {
+      const endTime = Date.now()
+      if (isFinished(timer, endTime)) finish(timer, endTime)
+    }, remainingMs(timer, Date.now()) + 50)
+    return () => clearTimeout(timeout)
+  }, [isRunning, timer])
+
   // Show the time left in the browser tab, so it's visible from other tabs
   useEffect(() => {
     if (!timer) return
@@ -82,9 +98,12 @@ function Focus() {
     setConfirmingStop(false)
 
     if (finished.kind === 'break') {
+      play('breakOver')
       setOutcome({ type: 'breakOver' })
       return
     }
+
+    play('finish')
 
     const session = {
       startedAt: finished.startedAt,
@@ -120,6 +139,7 @@ function Focus() {
     if (planted) {
       try {
         await setPlanted(sessionId, true)
+        play('plant')
         setOutcome((current) => ({ ...current, status: 'saved' }))
       } catch {
         setOutcome((current) => ({ ...current, planted: null, status: 'plantError' }))
@@ -133,8 +153,12 @@ function Focus() {
   // because focus hours and study streaks count too.
   async function showNewRewards(sessionId) {
     try {
-      const unlocked = rewardsUnlockedBy(sessionId, await fetchAllSessions())
-      if (unlocked.length > 0) setOutcome((current) => ({ ...current, unlocked }))
+      const { sessions, counts } = await loadGarden()
+      const unlocked = rewardsUnlockedBy(sessionId, sessions, counts)
+      if (unlocked.length > 0) {
+        play('reward')
+        setOutcome((current) => ({ ...current, unlocked }))
+      }
     } catch {
       // Not important enough to bother the student: the Forest page shows it too
     }
@@ -146,9 +170,11 @@ function Focus() {
     setTimer(next)
     setNow(Date.now())
     setOutcome(null)
+    play('start')
   }
 
   function togglePause() {
+    play(timer.pausedAt ? 'resume' : 'pause')
     const next = timer.pausedAt ? resume(timer) : pause(timer)
     saveTimer(next)
     setTimer(next)
@@ -192,6 +218,7 @@ function Focus() {
           <Icon name="arrowLeft" size={20} />
           Home
         </Link>
+        <SoundToggle className={styles.sound} showLabel={false} />
       </header>
 
       <main className={styles.stage}>
@@ -308,6 +335,10 @@ function RunningTimer({
           />
           <h1 className={styles.title}>Break time</h1>
           <p>Stretch, drink some water, look out of a window.</p>
+          <p className={styles.note}>
+            Or warm up your memory: <Link to="/games">play a quick game</Link>. Your break keeps
+            counting.
+          </p>
         </>
       ) : (
         <div className={isPaused ? styles.paused : undefined}>
@@ -469,7 +500,11 @@ function Outcome({ outcome, onPlant, onRetrySave, onBreak, onStartAgain, onDone 
 
       {status === 'planting' && <p className={styles.note}>Planting…</p>}
 
-      {outcome.unlocked && <NewRewards rewards={outcome.unlocked} />}
+      {outcome.unlocked && (
+        <div role="status">
+          <NewRewards rewards={outcome.unlocked} />
+        </div>
+      )}
 
       {status === 'saved' && planted !== null && (
         <div className={styles.actions}>
@@ -485,28 +520,6 @@ function Outcome({ outcome, onPlant, onRetrySave, onBreak, onStartAgain, onDone 
         </div>
       )}
     </section>
-  )
-}
-
-// A garden reward this session just earned
-function NewRewards({ rewards }) {
-  return (
-    <div className={styles.reward} role="status">
-      {rewards.map((reward) => (
-        <div key={reward.id} className={styles.rewardItem}>
-          <img
-            src={GARDEN_ART[reward.id]}
-            width="110"
-            height={artHeight(110)}
-            alt=""
-            draggable="false"
-          />
-          <p>
-            <strong>New in your garden:</strong> {reward.name}
-          </p>
-        </div>
-      ))}
-    </div>
   )
 }
 

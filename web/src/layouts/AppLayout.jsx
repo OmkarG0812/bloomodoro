@@ -3,6 +3,7 @@ import useAuth from '../auth/useAuth.js'
 import Icon from '../components/Icon.jsx'
 import Logo from '../components/Logo.jsx'
 import SakurooHelper from '../components/SakurooHelper.jsx'
+import SoundToggle from '../components/SoundToggle.jsx'
 import { supabase } from '../lib/supabase.js'
 import styles from './AppLayout.module.css'
 
@@ -58,9 +59,10 @@ function AppLayout() {
 
         <div className={styles.account}>
           {name && <p className={styles.name}>{name}</p>}
+          <SoundToggle className={styles.logout} labelClassName={styles.accountLabel} />
           <button type="button" className={styles.logout} onClick={handleLogOut}>
             <Icon name="logout" size={20} />
-            Log out
+            <span className={styles.accountLabel}>Log out</span>
           </button>
         </div>
       </aside>

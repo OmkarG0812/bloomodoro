@@ -1,0 +1,35 @@
+/* Sits on top of whatever it's placed in; the parent needs position: relative */
+.burst {
+  position: absolute;
+  top: 50%;
+  left: 0.6rem;
+  pointer-events: none;
+}
+
+.petal {
+  position: absolute;
+  width: 0.6rem;
+  height: 0.42rem;
+  margin: -0.21rem 0 0 -0.3rem;
+  border-radius: 100% 0;
+  background: var(--color-highlight);
+  animation: fly 0.75s ease-out forwards;
+}
+
+/* Each petal turns to its own angle, then travels outwards and fades */
+@keyframes fly {
+  from {
+    transform: rotate(var(--angle)) translateX(0.3rem) scale(0.6);
+    opacity: 1;
+  }
+  to {
+    transform: rotate(var(--angle)) translateX(1.9rem) rotate(120deg) scale(1);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .burst {
+    display: none;
+  }
+}

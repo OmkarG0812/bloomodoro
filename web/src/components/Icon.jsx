@@ -67,6 +67,26 @@ const PATHS = {
   stop: <rect x="6.5" y="6.5" width="11" height="11" rx="2" />,
   arrowLeft: <path d="M19 12H5M11 6l-6 6 6 6" />,
   plus: <path d="M12 5v14M5 12h14" />,
+  soundOn: (
+    <>
+      <path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4Z" />
+      <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
+    </>
+  ),
+  soundOff: (
+    <>
+      <path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4Z" />
+      <path d="m16 10 4 4M20 10l-4 4" />
+    </>
+  ),
+  trash: <path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" />,
+  check: <path d="m5 12.5 4.5 4.5L19 7" />,
+  replay: (
+    <>
+      <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" />
+      <path d="M4.5 4.5v3.5H8" />
+    </>
+  ),
 }
 
 function Icon({ name, size = 22 }) {
