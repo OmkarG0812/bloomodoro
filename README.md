@@ -16,6 +16,7 @@ Each focus session fills the five petals of a cherry blossom while a little tree
 - Garden rewards: 16 pieces unlocked by trees planted, hours focused, study streaks, finished tasks, flashcard reviews and games played
 - Home page with today's minutes, finished sessions, streak, today's tasks and the next reward
 - Ticking a task gives a petal burst, a sound, and counts towards garden rewards
+- Tasks page: plan tasks for any day, catch up on unfinished ones from earlier days, move, rename or delete them, and start a focus session for a task in one click
 - Active recall: flashcard decks with spaced repetition (Leitner boxes), and timed "blurting"
 - Memory games: Petal Pairs, Sakuroo Says and Number Bloom, with best scores
 - Leaderboard for this week's focus minutes, trees planted and study streaks. Students join with a nickname, and real names are never shown
@@ -25,7 +26,7 @@ Each focus session fills the five petals of a cherry blossom while a little tree
 ## Coming next
 
 - Goals, and reports of study hours by week and month
-- A full tasks page and settings
+- Settings
 - Sakuroo, a mascot chatbot that helps with study doubts
 
 ## Running it on your computer
