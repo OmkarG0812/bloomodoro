@@ -12,6 +12,7 @@ import Focus from './pages/Focus.jsx'
 import Forest from './pages/Forest.jsx'
 import Games from './pages/Games.jsx'
 import Landing from './pages/Landing.jsx'
+import Leaderboard from './pages/Leaderboard.jsx'
 import Login from './pages/Login.jsx'
 import NotFound from './pages/NotFound.jsx'
 import Recall from './pages/Recall.jsx'
@@ -85,6 +86,7 @@ function App() {
         <Route path="/games/pairs" element={<PetalPairs />} />
         <Route path="/games/says" element={<SakurooSays />} />
         <Route path="/games/numbers" element={<NumberBloom />} />
+        <Route path="/leaderboard" element={<Leaderboard />} />
         {SOON.map((section) => (
           <Route
             key={section.path}

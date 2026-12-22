@@ -254,3 +254,32 @@ export async function clearGarden(userId) {
 export async function moveInGarden(rows) {
   return check(await supabase.from('garden_plots').upsert(rows).select('id, kind, item, x, y'))
 }
+
+// ---------- Leaderboard ----------
+
+// Your leaderboard nickname, or null if you haven't joined
+export async function fetchMyNickname() {
+  const row = check(await supabase.from('leaderboard_players').select('nickname').maybeSingle())
+  return row?.nickname ?? null
+}
+
+// These three throw an error with code '23505' if the nickname is taken
+export async function joinLeaderboard(nickname) {
+  check(await supabase.from('leaderboard_players').insert({ nickname }))
+}
+
+export async function changeNickname(userId, nickname) {
+  check(await supabase.from('leaderboard_players').update({ nickname }).eq('user_id', userId))
+}
+
+export async function leaveLeaderboard(userId) {
+  check(await supabase.from('leaderboard_players').delete().eq('user_id', userId))
+}
+
+// One board: 'week' (focus minutes since Monday), 'trees' or 'streak'.
+// Returns the top 50 and your own row: [{ place, nickname, score, is_me }].
+// The database works this out (see 0006_leaderboard.sql), so the website
+// never sees anyone else's sessions.
+export async function fetchLeaderboard(board) {
+  return check(await supabase.rpc('leaderboard', { board }))
+}

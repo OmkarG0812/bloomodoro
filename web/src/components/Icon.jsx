@@ -44,6 +44,13 @@ const PATHS = {
       <circle cx="17.5" cy="13.8" r=".8" />
     </>
   ),
+  trophy: (
+    <>
+      <path d="M8 4h8v5a4 4 0 0 1-8 0V4Z" />
+      <path d="M8 6H5.5a2.5 2.5 0 0 0 2.6 3.6M16 6h2.5a2.5 2.5 0 0 1-2.6 3.6" />
+      <path d="M12 13v4M9 20h6M10 17h4v3h-4z" />
+    </>
+  ),
   reports: (
     <>
       <path d="M5 20V12M12 20V5M19 20v-9" />
