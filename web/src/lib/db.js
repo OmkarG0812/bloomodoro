@@ -72,11 +72,13 @@ export async function fetchPlantedTrees(from, to) {
 
 // ---------- Tasks ----------
 
+const TASK_COLUMNS = 'id, title, done, due_date, created_at'
+
 export async function fetchTasks(dueDate) {
   return check(
     await supabase
       .from('tasks')
-      .select('id, title, done')
+      .select(TASK_COLUMNS)
       .eq('due_date', dueDate)
       .order('created_at', { ascending: true }),
   )
@@ -87,7 +89,7 @@ export async function addTask(title, dueDate) {
     await supabase
       .from('tasks')
       .insert({ title, due_date: dueDate })
-      .select('id, title, done')
+      .select(TASK_COLUMNS)
       .single(),
   )
 }
@@ -98,6 +100,30 @@ export async function setTaskDone(taskId, done) {
 
 export async function deleteTask(taskId) {
   return check(await supabase.from('tasks').delete().eq('id', taskId))
+}
+
+// For the Tasks page: everything not finished yet (whatever its date), plus
+// everything from `since` onwards, finished or not. Sorted by day, then by
+// when it was added.
+export async function fetchTaskPlan(since) {
+  return check(
+    await supabase
+      .from('tasks')
+      .select(TASK_COLUMNS)
+      .or(`done.eq.false,due_date.gte.${since}`)
+      .order('due_date', { ascending: true })
+      .order('created_at', { ascending: true }),
+  )
+}
+
+// changes: { title } or { due_date } (or both)
+export async function updateTask(taskId, changes) {
+  return check(await supabase.from('tasks').update(changes).eq('id', taskId))
+}
+
+// Moves several tasks to one day, e.g. "Move all to today"
+export async function moveTasks(taskIds, dueDate) {
+  return check(await supabase.from('tasks').update({ due_date: dueDate }).in('id', taskIds))
 }
 
 // ---------- Counts for garden rewards ----------

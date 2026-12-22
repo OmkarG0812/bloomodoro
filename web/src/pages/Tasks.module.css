@@ -1,0 +1,287 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 48rem;
+}
+
+.intro h1 {
+  margin: 0 0 var(--space-1);
+}
+
+.intro p {
+  margin: 0;
+}
+
+.error {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-weight: 700;
+}
+
+.muted,
+.note {
+  margin: 0;
+}
+
+.note {
+  font-size: 0.95rem;
+}
+
+.allDone {
+  margin: var(--space-2) 0 0;
+  color: var(--color-action);
+  font-weight: 700;
+}
+
+/* ---------- Adding a task ---------- */
+
+.addCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-6);
+  border-radius: 1.5rem;
+  background: var(--color-surface);
+}
+
+.addLabel {
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+}
+
+.addRow {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-2) var(--space-4);
+  border: 1.5px solid rgb(91 70 56 / 0.25);
+  border-radius: var(--radius-pill);
+  background: var(--color-card);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Small pill buttons: the day choices, and "Move to" */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-1) var(--space-3);
+  border: 1.5px solid rgb(91 70 56 / 0.25);
+  border-radius: var(--radius-pill);
+  background: var(--color-card);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: var(--color-action);
+}
+
+/* The radio button is hidden; the whole pill is what you click */
+.chip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.chip:has(input:focus-visible) {
+  outline: 3px solid var(--color-action);
+  outline-offset: 2px;
+}
+
+.chipOn {
+  border-color: var(--color-action);
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+
+.date,
+.pick input {
+  padding: var(--space-1) var(--space-2);
+  border: 1.5px solid rgb(91 70 56 / 0.25);
+  border-radius: var(--radius-md);
+  background: var(--color-card);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+/* ---------- Sections and tasks ---------- */
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-6);
+  border-radius: 1.5rem;
+  background: var(--color-card);
+  box-shadow: var(--shadow-soft);
+}
+
+.sectionTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.sectionTop h2 {
+  margin: 0;
+  margin-right: auto;
+  font-size: 1.35rem;
+}
+
+.count {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.task {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid rgb(91 70 56 / 0.1);
+}
+
+.task:last-child {
+  border-bottom: 0;
+}
+
+.check {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 12rem;
+  cursor: pointer;
+}
+
+.check input {
+  flex-shrink: 0;
+  width: 1.2rem;
+  height: 1.2rem;
+  accent-color: var(--color-action);
+  cursor: pointer;
+}
+
+.check span {
+  overflow-wrap: anywhere;
+}
+
+.done {
+  text-decoration: line-through;
+  opacity: 0.7;
+}
+
+/* The day a task was planned for, in the "earlier days" lists */
+.check .day {
+  flex-shrink: 0;
+  padding: 0.1rem var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-1);
+}
+
+/* Round icon buttons: focus, move, rename, delete */
+.action {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.action:hover,
+.action[aria-expanded='true'] {
+  background: var(--color-surface);
+}
+
+.editForm {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 12rem;
+}
+
+/* "Move to" sits on its own line under the task */
+.moveTo {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) 0 var(--space-1) calc(1.2rem + var(--space-3));
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.doneEarlier {
+  padding: var(--space-3) var(--space-6);
+  border-radius: 1.5rem;
+  background: var(--color-surface);
+}
+
+.doneEarlier summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.doneEarlier[open] summary {
+  margin-bottom: var(--space-2);
+}
+
+@media (max-width: 600px) {
+  .addCard,
+  .section,
+  .doneEarlier {
+    padding: var(--space-4);
+  }
+
+  /* the buttons wrap under the task, lined up with its words */
+  .actions,
+  .moveTo {
+    padding-left: calc(1.2rem + var(--space-3));
+  }
+}

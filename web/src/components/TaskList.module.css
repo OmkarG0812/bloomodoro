@@ -15,11 +15,18 @@
 }
 
 .heading h2 {
-  margin: 0;
+  margin: 0 auto 0 0; /* pushes the count and link to the right */
   font-size: 1.5rem;
 }
 
 .count {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+/* "Plan ahead": a link to the full Tasks page */
+.plan {
+  color: var(--color-action);
   font-size: 0.9rem;
   font-weight: 700;
 }

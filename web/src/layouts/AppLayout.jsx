@@ -14,7 +14,7 @@ const NAV = [
   { to: '/dashboard', label: 'Home', icon: 'home' },
   { to: '/focus', label: 'Focus', icon: 'focus' },
   { to: '/forest', label: 'Forest', icon: 'forest' },
-  { to: '/tasks', label: 'Tasks', icon: 'tasks', soon: true },
+  { to: '/tasks', label: 'Tasks', icon: 'tasks' },
   { to: '/recall', label: 'Recall', icon: 'recall' },
   { to: '/games', label: 'Games', icon: 'games' },
   { to: '/leaderboard', label: 'Leaderboard', icon: 'trophy' },

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import useAuth from '../auth/useAuth.js'
 import Blossom from '../components/Blossom.jsx'
 import Button from '../components/Button.jsx'
@@ -45,7 +45,9 @@ function Focus() {
   const [outcome, setOutcome] = useState(null)
   const [confirmingStop, setConfirmingStop] = useState(false)
   const [minutes, setMinutes] = useState(25)
-  const [subject, setSubject] = useState('')
+  // Coming from the Tasks page with ?subject=... fills in what you're studying
+  const [searchParams] = useSearchParams()
+  const [subject, setSubject] = useState(() => (searchParams.get('subject') ?? '').slice(0, 40))
 
   // Remembers which session has already been handled, so it's saved exactly once
   // (React's development mode runs effects twice on purpose to catch bugs like this)

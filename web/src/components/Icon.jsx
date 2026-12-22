@@ -94,6 +94,18 @@ const PATHS = {
       <path d="m16 10 4 4M20 10l-4 4" />
     </>
   ),
+  calendar: (
+    <>
+      <rect x="4" y="5" width="16" height="15" rx="2.5" />
+      <path d="M4 10h16M9 3v4M15 3v4" />
+    </>
+  ),
+  pencil: (
+    <>
+      <path d="M5 19l1-4L16 5l3 3L9 18l-4 1Z" />
+      <path d="m14 7 3 3" />
+    </>
+  ),
   trash: <path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" />,
   check: <path d="m5 12.5 4.5 4.5L19 7" />,
   replay: (

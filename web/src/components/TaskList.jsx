@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from 'react'
+import { Link } from 'react-router'
 import { addTask, deleteTask, fetchTasks, setTaskDone } from '../lib/db.js'
 import { localDateString } from '../lib/dates.js'
 import { play } from '../sound/sound.js'
@@ -86,6 +87,9 @@ function TaskList({ onToggled }) {
             {doneCount}/{tasks.length} done
           </span>
         )}
+        <Link to="/tasks" className={styles.plan}>
+          Plan ahead
+        </Link>
       </div>
 
       {tasks === null && !error && <p className={styles.muted}>Loading…</p>}

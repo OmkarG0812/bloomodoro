@@ -18,15 +18,10 @@ import NotFound from './pages/NotFound.jsx'
 import Recall from './pages/Recall.jsx'
 import SignUp from './pages/SignUp.jsx'
 import Study from './pages/Study.jsx'
+import Tasks from './pages/Tasks.jsx'
 
 // Sections in the sidebar that aren't built yet
 const SOON = [
-  {
-    path: '/tasks',
-    title: 'Tasks',
-    description:
-      'A full page for planning tasks and goals. For now, add today’s tasks on your Home page.',
-  },
   {
     path: '/reports',
     title: 'Reports',
@@ -78,6 +73,7 @@ function App() {
       >
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/forest" element={<Forest />} />
+        <Route path="/tasks" element={<Tasks />} />
         <Route path="/recall" element={<Recall />} />
         <Route path="/recall/decks/:deckId" element={<Deck />} />
         <Route path="/recall/decks/:deckId/study" element={<Study />} />
