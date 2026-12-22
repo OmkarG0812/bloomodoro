@@ -40,6 +40,10 @@ npm install
 npm run dev
 ```
 
+### Admin accounts
+
+An admin account has every garden reward unlocked, a sample of every tree drawing in all three sizes, and a button to clear its island, for checking how everything looks. To make an account an admin, run the `update auth.users` line at the bottom of `supabase/migrations/0005_admin.sql` in the Supabase SQL editor with its email, then log out and in again. Only the project owner can do this.
+
 `npm test` runs the unit tests (timer maths, streaks, rewards, the forest layout, flashcard scheduling and the game rules).
 
 ## Design
