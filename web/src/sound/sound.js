@@ -108,6 +108,34 @@ function melody(frequencies, gap, options) {
   frequencies.forEach((frequency, index) => bell(frequency, { ...options, at: index * gap }))
 }
 
+// A soft "shh" of noise, like leaves rustling. Random numbers are white
+// noise; the filter keeps only the frequencies around `pitch`.
+function hush({ at = 0, length = 0.3, loudness = 0.1, pitch = 2500 } = {}) {
+  const ctx = audio()
+  if (!ctx) return
+  const start = ctx.currentTime + at
+  const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * length), ctx.sampleRate)
+  const samples = buffer.getChannelData(0)
+  for (let i = 0; i < samples.length; i += 1) samples[i] = Math.random() * 2 - 1
+
+  const source = ctx.createBufferSource()
+  source.buffer = buffer
+  const filter = ctx.createBiquadFilter()
+  filter.type = 'bandpass'
+  filter.frequency.value = pitch
+  filter.Q.value = 0.9
+  const envelope = ctx.createGain()
+  envelope.gain.setValueAtTime(0.0001, start)
+  envelope.gain.exponentialRampToValueAtTime(loudness, start + length * 0.3)
+  envelope.gain.exponentialRampToValueAtTime(0.0001, start + length)
+
+  source.connect(filter)
+  filter.connect(envelope)
+  envelope.connect(volume)
+  source.start(start)
+  source.stop(start + length + 0.05)
+}
+
 const SOUNDS = {
   // Focus timer
   start: () => melody([E5, G5], 0.12, { length: 0.45, loudness: 0.16 }),
@@ -120,6 +148,38 @@ const SOUNDS = {
     bell(C6, { at: 0.22, length: 0.5, loudness: 0.14 })
   },
   reward: () => melody([G5, A5, C6, E6, G6], 0.08, { length: 0.6, loudness: 0.12 }),
+
+  // The garden island: picking things up, putting them down, and tapping them
+  lift: () => note(480, { length: 0.14, slideTo: 820, loudness: 0.12, wave: 'triangle' }),
+  drop: () => {
+    note(300, { length: 0.2, slideTo: 150, loudness: 0.2 })
+    bell(G5, { at: 0.06, length: 0.35, loudness: 0.08 })
+  },
+  swap: () => {
+    note(520, { length: 0.12, slideTo: 860, loudness: 0.12 })
+    note(860, { at: 0.12, length: 0.14, slideTo: 520, loudness: 0.12 })
+  },
+  rustle: () => {
+    hush({ length: 0.35, loudness: 0.1, pitch: 3200 })
+    bell(E6, { at: 0.05, length: 0.4, loudness: 0.05 })
+  },
+  hoot: () => {
+    note(392, { length: 0.3, slideTo: 360, loudness: 0.16 })
+    note(392, { at: 0.34, length: 0.45, slideTo: 350, loudness: 0.14 })
+  },
+  bloop: () => {
+    note(320, { length: 0.14, slideTo: 900, loudness: 0.15 })
+    note(520, { at: 0.13, length: 0.12, slideTo: 1100, loudness: 0.07 })
+  },
+  boing: () => note(220, { length: 0.3, slideTo: 660, loudness: 0.13, wave: 'triangle' }),
+  chime: () => melody([E6, G6, C6, A5, E6], 0.14, { length: 1.6, loudness: 0.06 }),
+  whee: () => melody([G5, C6, E6], 0.09, { length: 0.4, loudness: 0.09 }),
+  knock: () => {
+    note(210, { length: 0.08, loudness: 0.2, wave: 'triangle' })
+    note(210, { at: 0.12, length: 0.08, loudness: 0.16, wave: 'triangle' })
+  },
+  ting: () => bell(A5, { length: 0.6, loudness: 0.1 }),
+  lantern: () => melody([E5, A5], 0.1, { length: 0.9, loudness: 0.09 }),
 
   // Tasks
   pop: () => note(600, { length: 0.12, slideTo: 950, loudness: 0.15 }),

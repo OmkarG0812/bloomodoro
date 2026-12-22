@@ -241,3 +241,10 @@ export async function fetchPlots() {
 export async function plantInGarden(rows) {
   return check(await supabase.from('garden_plots').insert(rows).select('id, kind, item, x, y'))
 }
+
+// Moves planted things to new plots. rows: [{ id, kind, item, x, y }].
+// A swap is two rows saved together in one request, so the database checks
+// "one thing per plot" once both have moved (see 0004_garden_swaps.sql).
+export async function moveInGarden(rows) {
+  return check(await supabase.from('garden_plots').upsert(rows).select('id, kind, item, x, y'))
+}

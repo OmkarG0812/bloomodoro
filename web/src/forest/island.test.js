@@ -65,4 +65,39 @@ describe('the island', () => {
     }
     expect(grew).toBeGreaterThan(3)
   })
+
+  it('keeps every planted thing on land when things are moved around', () => {
+    // Fill the starting island until it grows, then keep moving trees
+    // from the middle out to the new coast and back again
+    const taken = new Set()
+    while (radiusFor(taken) === START_RADIUS) {
+      const spot = autoSpot(islandCells(START_RADIUS), taken)
+      taken.add(cellKey(spot.x, spot.y))
+    }
+    const radius = radiusFor(taken)
+    for (let move = 0; move < 40; move += 1) {
+      const cells = islandCells(radiusFor(taken))
+      const coast = cells.filter((c) => !taken.has(cellKey(c.x, c.y))).at(-1)
+      const middle = [...taken][move % taken.size]
+      taken.delete(middle)
+      taken.add(cellKey(coast.x, coast.y))
+      const after = radiusFor(taken)
+      expect(after).toBeGreaterThanOrEqual(radius)
+      const land = new Set(islandCells(after).map((c) => cellKey(c.x, c.y)))
+      for (const key of taken) expect(land.has(key)).toBe(true)
+    }
+  })
+
+  it('shrank back under the old rule, leaving a tree in the sea', () => {
+    // The bug this rule fixes: 16 trees fill the middle (4 free, so it grows),
+    // then one moves to the outer ring. 5 free in the middle again.
+    const middle = islandCells(START_RADIUS)
+    const taken = new Set(middle.slice(0, middle.length - MIN_FREE + 1).map((c) => cellKey(c.x, c.y)))
+    const grown = radiusFor(taken)
+    expect(grown).toBeGreaterThan(START_RADIUS)
+    const outer = islandCells(grown).find((c) => !middle.some((m) => m.x === c.x && m.y === c.y))
+    taken.delete([...taken][0])
+    taken.add(cellKey(outer.x, outer.y))
+    expect(radiusFor(taken)).toBe(grown)
+  })
 })

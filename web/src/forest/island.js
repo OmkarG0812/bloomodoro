@@ -58,14 +58,17 @@ export function islandCells(radius) {
   return cells
 }
 
-// How big the island must be: big enough that, after everything already
-// planted, at least MIN_FREE spots are still free. It only ever grows,
-// because planted things are never removed.
+// How big the island must be: every planted thing has to stand on land,
+// and at least MIN_FREE spots must still be free. It never shrinks: nothing
+// is ever removed, and a thing moved to the coast keeps the coast there.
 export function radiusFor(takenKeys) {
   let radius = START_RADIUS
   for (;;) {
-    const free = islandCells(radius).filter((cell) => !takenKeys.has(cellKey(cell.x, cell.y)))
-    if (free.length >= MIN_FREE) return radius
+    const cells = islandCells(radius)
+    const land = new Set(cells.map((cell) => cellKey(cell.x, cell.y)))
+    const free = cells.filter((cell) => !takenKeys.has(cellKey(cell.x, cell.y)))
+    const allOnLand = [...takenKeys].every((key) => land.has(key))
+    if (free.length >= MIN_FREE && allOnLand) return radius
     radius += GROW_STEP
   }
 }

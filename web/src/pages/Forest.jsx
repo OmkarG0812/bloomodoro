@@ -8,7 +8,7 @@ import GardenRewards from '../forest/GardenRewards.jsx'
 import { autoSpot, cellKey, islandCells, radiusFor } from '../forest/island.js'
 import { isUnlocked, rewardGoal, REWARDS } from '../forest/rewards.js'
 import { treeDrawing } from '../forest/treeDrawing.js'
-import { fetchAllTrees, fetchPlots, plantInGarden } from '../lib/db.js'
+import { fetchAllTrees, fetchPlots, moveInGarden, plantInGarden } from '../lib/db.js'
 import { play } from '../sound/sound.js'
 import styles from './Forest.module.css'
 
@@ -29,6 +29,17 @@ function describeTree(tree) {
     label: `Tree from ${shortDate(tree.started_at)}, ${what}`,
     short: `${tree.planned_minutes} min · ${shortDate(tree.started_at)}`,
   }
+}
+
+// "this tree" or "the stone lantern", for the banners
+function nameOf(thing) {
+  return thing.kind === 'tree' ? 'this tree' : `the ${thing.title.toLowerCase()}`
+}
+
+// Planted things show at once, before the database has saved them. Until it
+// has, they have a made-up id starting with "new-" and can't be moved yet.
+function isSaved(plot) {
+  return !String(plot.id).startsWith('new-')
 }
 
 function describeReward(reward) {
@@ -56,6 +67,8 @@ function Forest() {
     const sessionId = searchParams.get('plant')
     return sessionId ? `tree:${sessionId}` : null
   })
+  // A planted thing being moved with the Move button on its card
+  const [movingKey, setMovingKey] = useState(null)
   const [freshKeys, setFreshKeys] = useState(() => new Set())
   const [plantedKey, setPlantedKey] = useState(null)
   const [news, setNews] = useState('')
@@ -85,10 +98,10 @@ function Forest() {
       .map((plot) => {
         if (plot.kind === 'tree') {
           const tree = treesById.get(plot.item)
-          return tree && { ...describeTree(tree), x: plot.x, y: plot.y }
+          return tree && { ...describeTree(tree), x: plot.x, y: plot.y, movable: isSaved(plot) }
         }
         const reward = REWARDS.find((r) => r.id === plot.item)
-        return reward && { ...describeReward(reward), x: plot.x, y: plot.y }
+        return reward && { ...describeReward(reward), x: plot.x, y: plot.y, movable: isSaved(plot) }
       })
       .filter(Boolean)
 
@@ -106,7 +119,8 @@ function Forest() {
     return { items, waiting, cells, takenKeys, unlocked }
   }, [garden])
 
-  const placing = island?.waiting.find((thing) => thing.key === placingKey) ?? null
+  const moving = island?.items.find((thing) => thing.key === movingKey) ?? null
+  const placing = moving ? null : (island?.waiting.find((thing) => thing.key === placingKey) ?? null)
 
   // Adds new plots to the garden, celebrates, and saves them.
   // rows: [{ thing, x, y }]
@@ -150,6 +164,40 @@ function Forest() {
       }))
       setError("That didn't save. Check your connection and try planting again.")
     }
+  }
+
+  // Moves a planted thing to another plot. If something already stands
+  // there, the two swap places. It shows straight away, then saves.
+  async function moveItem(key, x, y) {
+    setMovingKey(null)
+    const mine = garden.plots.find((plot) => `${plot.kind}:${plot.item}` === key)
+    const other = garden.plots.find((plot) => plot.x === x && plot.y === y)
+    if (!mine || mine === other || !isSaved(mine) || (other && !isSaved(other))) return
+
+    const rows = [{ ...mine, x, y }]
+    if (other) rows.push({ ...other, x: mine.x, y: mine.y })
+    const before = [mine, other].filter(Boolean)
+    const swapIn = (plots, changed) => plots.map((plot) => changed.find((row) => row.id === plot.id) ?? plot)
+    setGarden({ ...garden, plots: swapIn(garden.plots, rows) })
+    setNews('')
+
+    try {
+      await moveInGarden(rows)
+    } catch {
+      // Put them back where they were
+      setGarden((current) => ({ ...current, plots: swapIn(current.plots, before) }))
+      setError("That move didn't save. Check your connection and try again.")
+    }
+  }
+
+  function startMoving(key) {
+    setPlacingKey(null)
+    setMovingKey(key)
+  }
+
+  function stopChoosing() {
+    setPlacingKey(null)
+    setMovingKey(null)
   }
 
   function placeAt(x, y) {
@@ -223,14 +271,24 @@ function Forest() {
         </p>
       )}
 
-      {placing ? (
+      {moving ? (
+        <section className={styles.planting} aria-live="polite">
+          <Thumbnail thing={moving} />
+          <div className={styles.plantingText}>
+            <p className={styles.plantingTitle}>Where should {nameOf(moving)} go?</p>
+            <p>Tap a glowing spot, or another tree or reward to swap places with it.</p>
+          </div>
+          <div className={styles.buttons}>
+            <Button variant="quiet" onClick={() => setMovingKey(null)}>
+              Cancel
+            </Button>
+          </div>
+        </section>
+      ) : placing ? (
         <section className={styles.planting} aria-live="polite">
           <Thumbnail thing={placing} />
           <div className={styles.plantingText}>
-            <p className={styles.plantingTitle}>
-              Where should {placing.kind === 'tree' ? 'this tree' : `the ${placing.title.toLowerCase()}`}{' '}
-              grow?
-            </p>
+            <p className={styles.plantingTitle}>Where should {nameOf(placing)} grow?</p>
             <p>Tap a glowing spot on the island{island.waiting.length > 1 && `, ${island.waiting.length - 1} more waiting after this`}.</p>
           </div>
           <div className={styles.buttons}>
@@ -281,19 +339,23 @@ function Forest() {
         cells={island.cells}
         items={island.items}
         placing={placing}
+        moving={moving}
         onPlace={placeAt}
-        onCancelPlacing={() => setPlacingKey(null)}
+        onMove={moveItem}
+        onStartMove={startMoving}
+        onCancel={stopChoosing}
         freshKeys={freshKeys}
         plantedKey={plantedKey}
       />
 
       <p className={styles.hint}>
         <span className={styles.forMouse}>
-          Drag to look around · Ctrl + scroll or the buttons to zoom · Click a tree to see when
-          you planted it
+          Drag to look around · Ctrl + scroll or the buttons to zoom · Click a tree to see it, or
+          press and hold to move it
         </span>
         <span className={styles.forTouch}>
-          Drag to look around · Pinch to zoom · Tap a tree to see when you planted it
+          Drag to look around · Pinch to zoom · Tap a tree to see it, or press and hold to move
+          it
         </span>
       </p>
 

@@ -14,20 +14,21 @@ import whiteFlowers from '../assets/island/white-flowers.webp'
 
 // The little things growing on empty plots, like in the reference picture.
 // width: how wide it's drawn. flat: lies on the ground, so it's always
-// drawn underneath trees. weight: how common it is.
+// drawn underneath trees. sways: a plant, so it bends in the wind.
+// weight: how common it is.
 const DECORATIONS = [
-  { name: 'tuft', src: tuft, width: 34, weight: 16 },
-  { name: 'tall-grass', src: tallGrass, width: 38, weight: 8 },
-  { name: 'white-flowers', src: whiteFlowers, width: 40, weight: 12 },
-  { name: 'pink-flowers', src: pinkFlowers, width: 40, weight: 9 },
-  { name: 'fern', src: fern, width: 46, weight: 7 },
+  { name: 'tuft', src: tuft, width: 34, weight: 16, sways: true },
+  { name: 'tall-grass', src: tallGrass, width: 38, weight: 8, sways: true },
+  { name: 'white-flowers', src: whiteFlowers, width: 40, weight: 12, sways: true },
+  { name: 'pink-flowers', src: pinkFlowers, width: 40, weight: 9, sways: true },
+  { name: 'fern', src: fern, width: 46, weight: 7, sways: true },
   { name: 'boulder', src: boulder, width: 54, weight: 3 },
   { name: 'stones', src: stones, width: 44, weight: 4 },
   { name: 'stepping-stone', src: steppingStone, width: 50, weight: 4, flat: true },
   { name: 'stepping-stone-2', src: steppingStone2, width: 46, weight: 4, flat: true },
   { name: 'petals', src: petals, width: 30, weight: 10, flat: true },
-  { name: 'bush', src: bush, width: 48, weight: 5 },
-  { name: 'pink-shrub', src: pinkShrub, width: 48, weight: 5 },
+  { name: 'bush', src: bush, width: 48, weight: 5, sways: true },
+  { name: 'pink-shrub', src: pinkShrub, width: 48, weight: 5, sways: true },
 ]
 
 const TOTAL_WEIGHT = DECORATIONS.reduce((sum, item) => sum + item.weight, 0)
