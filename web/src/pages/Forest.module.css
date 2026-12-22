@@ -32,6 +32,24 @@
   gap: var(--space-2);
 }
 
+/* ---------- Admin tools ---------- */
+
+.admin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 2px dashed var(--color-decor);
+  border-radius: var(--radius-md);
+}
+
+.admin p {
+  flex: 1 1 20rem;
+  margin: 0;
+}
+
 /* ---------- Waiting to be planted ---------- */
 
 .tray {

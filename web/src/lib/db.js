@@ -242,6 +242,12 @@ export async function plantInGarden(rows) {
   return check(await supabase.from('garden_plots').insert(rows).select('id, kind, item, x, y'))
 }
 
+// Admins only: takes everything off the island so it can be planted again.
+// The database refuses this for everyone else (see 0005_admin.sql).
+export async function clearGarden(userId) {
+  check(await supabase.from('garden_plots').delete().eq('user_id', userId))
+}
+
 // Moves planted things to new plots. rows: [{ id, kind, item, x, y }].
 // A swap is two rows saved together in one request, so the database checks
 // "one thing per plot" once both have moved (see 0004_garden_swaps.sql).

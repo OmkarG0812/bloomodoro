@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
+import { isAdmin } from '../auth/isAdmin.js'
+import useAuth from '../auth/useAuth.js'
 import Button from '../components/Button.jsx'
 import { loadGarden } from '../forest/garden.js'
 import { artHeight, GARDEN_ART } from '../forest/gardenArt.js'
@@ -7,8 +9,9 @@ import GardenIsland from '../forest/GardenIsland.jsx'
 import GardenRewards from '../forest/GardenRewards.jsx'
 import { autoSpot, cellKey, islandCells, radiusFor } from '../forest/island.js'
 import { isUnlocked, rewardGoal, REWARDS } from '../forest/rewards.js'
+import { SAMPLE_TREES } from '../forest/sampleTrees.js'
 import { treeDrawing } from '../forest/treeDrawing.js'
-import { fetchAllTrees, fetchPlots, moveInGarden, plantInGarden } from '../lib/db.js'
+import { clearGarden, fetchAllTrees, fetchPlots, moveInGarden, plantInGarden } from '../lib/db.js'
 import { play } from '../sound/sound.js'
 import styles from './Forest.module.css'
 
@@ -18,6 +21,7 @@ function shortDate(iso) {
 
 // Turns a tree or a reward into what the island and the tray need to show
 function describeTree(tree) {
+  if (tree.sample) return describeSample(tree)
   const what = `${tree.planned_minutes} minutes of ${tree.subject || 'focus'}`
   return {
     key: `tree:${tree.id}`,
@@ -28,6 +32,20 @@ function describeTree(tree) {
     details: what,
     label: `Tree from ${shortDate(tree.started_at)}, ${what}`,
     short: `${tree.planned_minutes} min · ${shortDate(tree.started_at)}`,
+  }
+}
+
+// Admin accounts' sample trees (see sampleTrees.js)
+function describeSample(tree) {
+  return {
+    key: `tree:${tree.id}`,
+    kind: 'tree',
+    item: tree.id,
+    tree,
+    title: `Sample tree ${tree.number}`,
+    details: `Drawing ${tree.number}, the size of a ${tree.planned_minutes}-minute session`,
+    label: `Sample tree ${tree.number}, ${tree.planned_minutes}-minute size`,
+    short: `Sample ${tree.number} · ${tree.planned_minutes} min`,
   }
 }
 
@@ -59,6 +77,10 @@ function describeReward(reward) {
 // for every tree you plant and every garden reward you earn.
 function Forest() {
   const [searchParams] = useSearchParams()
+  const { user } = useAuth()
+  // Admin accounts see every reward unlocked and a sample of every tree
+  const admin = isAdmin(user)
+  const [confirmClear, setConfirmClear] = useState(false)
   const [garden, setGarden] = useState(null) // { stats, trees, plots }
   const [error, setError] = useState('')
   // Coming from the focus timer with ?plant=<session id> gets that tree
@@ -90,8 +112,9 @@ function Forest() {
   // Everything below is worked out from the three lists above
   const island = useMemo(() => {
     if (!garden) return null
-    const treesById = new Map(garden.trees.map((tree) => [tree.id, tree]))
-    const unlocked = REWARDS.filter((reward) => isUnlocked(reward, garden.stats))
+    const samples = admin ? SAMPLE_TREES : []
+    const treesById = new Map([...garden.trees, ...samples].map((tree) => [tree.id, tree]))
+    const unlocked = admin ? REWARDS : REWARDS.filter((reward) => isUnlocked(reward, garden.stats))
     const placedThings = new Set(garden.plots.map((plot) => `${plot.kind}:${plot.item}`))
 
     const items = garden.plots
@@ -105,19 +128,21 @@ function Forest() {
       })
       .filter(Boolean)
 
-    // Waiting to be planted: newest trees first, then garden rewards
+    // Waiting to be planted: newest trees first, then garden rewards, then
+    // (for admins) the sample trees
     const waiting = [
       ...garden.trees
         .filter((tree) => !placedThings.has(`tree:${tree.id}`))
         .reverse()
         .map(describeTree),
       ...unlocked.filter((r) => !placedThings.has(`reward:${r.id}`)).map(describeReward),
+      ...samples.filter((tree) => !placedThings.has(`tree:${tree.id}`)).map(describeTree),
     ]
 
     const takenKeys = new Set(garden.plots.map((plot) => cellKey(plot.x, plot.y)))
     const cells = islandCells(radiusFor(takenKeys))
     return { items, waiting, cells, takenKeys, unlocked }
-  }, [garden])
+  }, [garden, admin])
 
   const moving = island?.items.find((thing) => thing.key === movingKey) ?? null
   const placing = moving ? null : (island?.waiting.find((thing) => thing.key === placingKey) ?? null)
@@ -187,6 +212,19 @@ function Forest() {
       // Put them back where they were
       setGarden((current) => ({ ...current, plots: swapIn(current.plots, before) }))
       setError("That move didn't save. Check your connection and try again.")
+    }
+  }
+
+  // Admins only: empty the island so everything can be planted again
+  async function clearIsland() {
+    setConfirmClear(false)
+    stopChoosing()
+    try {
+      await clearGarden(user.id)
+      setGarden((current) => ({ ...current, plots: [] }))
+      setNews('The island is clear. Everything is back in the tray.')
+    } catch {
+      setError("Couldn't clear the island. Check your connection and try again.")
     }
   }
 
@@ -269,6 +307,35 @@ function Forest() {
         <p className={styles.error} role="alert">
           {error}
         </p>
+      )}
+
+      {admin && (
+        <section className={styles.admin} aria-label="Admin tools">
+          <p>
+            <strong>Admin account.</strong> Every garden reward is unlocked, and there's a sample
+            of every tree drawing in all three sizes. Samples don't count towards your stats.
+          </p>
+          <div className={styles.buttons}>
+            {confirmClear ? (
+              <>
+                <Button variant="quiet" onClick={clearIsland}>
+                  Yes, clear the island
+                </Button>
+                <Button variant="quiet" onClick={() => setConfirmClear(false)}>
+                  Keep it
+                </Button>
+              </>
+            ) : (
+              <Button
+                variant="quiet"
+                onClick={() => setConfirmClear(true)}
+                disabled={garden.plots.length === 0}
+              >
+                Clear the island
+              </Button>
+            )}
+          </div>
+        </section>
       )}
 
       {moving ? (
@@ -366,7 +433,7 @@ function Forest() {
         </div>
       )}
 
-      <GardenRewards stats={stats} />
+      <GardenRewards stats={stats} unlockAll={admin} />
     </div>
   )
 }

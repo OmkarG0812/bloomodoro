@@ -43,3 +43,14 @@
   width: 100%;
   justify-content: center;
 }
+
+/* A button that can't be used right now */
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
+  transform: none;
+}
+
+.quiet:disabled:hover {
+  background: transparent;
+}

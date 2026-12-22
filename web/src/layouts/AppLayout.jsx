@@ -1,4 +1,5 @@
 import { NavLink, Outlet, useNavigate } from 'react-router'
+import { isAdmin } from '../auth/isAdmin.js'
 import useAuth from '../auth/useAuth.js'
 import Icon from '../components/Icon.jsx'
 import Logo from '../components/Logo.jsx'
@@ -58,7 +59,12 @@ function AppLayout() {
         </nav>
 
         <div className={styles.account}>
-          {name && <p className={styles.name}>{name}</p>}
+          {name && (
+            <p className={styles.name}>
+              {name}
+              {isAdmin(user) && <span className={styles.adminBadge}>Admin</span>}
+            </p>
+          )}
           <SoundToggle className={styles.logout} labelClassName={styles.accountLabel} />
           <button type="button" className={styles.logout} onClick={handleLogOut}>
             <Icon name="logout" size={20} />

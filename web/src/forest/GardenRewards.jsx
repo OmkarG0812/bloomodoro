@@ -4,8 +4,10 @@ import { isUnlocked, REWARDS, rewardCount, rewardGoal, rewardProgress } from './
 
 // Every garden reward: the ones already earned, and how close the student
 // is to the rest. `stats` comes from gardenStats() in rewards.js.
-function GardenRewards({ stats }) {
-  const earned = REWARDS.filter((reward) => isUnlocked(reward, stats)).length
+// unlockAll: an admin account, which has every reward.
+function GardenRewards({ stats, unlockAll = false }) {
+  const has = (reward) => unlockAll || isUnlocked(reward, stats)
+  const earned = REWARDS.filter(has).length
 
   return (
     <section className={styles.rewards} aria-labelledby="rewards-title">
@@ -19,7 +21,7 @@ function GardenRewards({ stats }) {
 
       <ul className={styles.grid}>
         {REWARDS.map((reward) => {
-          const unlocked = isUnlocked(reward, stats)
+          const unlocked = has(reward)
           const percent = Math.round(rewardProgress(reward, stats) * 100)
 
           return (

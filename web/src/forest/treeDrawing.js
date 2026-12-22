@@ -11,6 +11,7 @@ import tree8 from '../assets/trees/tree-8.webp'
 // The 8 cherry tree drawings. All share one canvas size (500 × 381) with the
 // mound at the bottom centre, so any of them can stand in the same spot.
 const DRAWINGS = [tree1, tree2, tree3, tree4, tree5, tree6, tree7, tree8]
+export const DRAWING_COUNT = DRAWINGS.length
 
 // Longer sessions grow bigger trees
 function sizeFor(minutes) {

@@ -71,6 +71,17 @@
   overflow-wrap: anywhere;
 }
 
+/* A small tag next to an admin's name, so it's clear which account this is */
+.adminBadge {
+  margin-left: var(--space-2);
+  padding: 0.1rem var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-highlight);
+  font-size: 0.75rem;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
 .logout {
   display: flex;
   align-items: center;
